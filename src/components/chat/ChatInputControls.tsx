@@ -110,7 +110,7 @@ export function ChatToolsMenu({
         }`}
       >
         <Sparkles size={15} strokeWidth={1.75} />
-        <span className="hidden sm:inline">Strumenti</span>
+        <span className="hidden @md:inline">Strumenti</span>
       </button>
 
       {open && (
@@ -153,7 +153,11 @@ export function ChatToolsMenu({
 }
 
 const selectClass =
-  "h-8 cursor-pointer appearance-none rounded-lg bg-transparent pl-7 pr-6 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-200/70 focus-visible:outline-2 focus-visible:outline-purple-500 dark:text-zinc-300 dark:hover:bg-zinc-700 [&>option]:bg-white dark:[&>option]:bg-zinc-900 bg-[length:12px] bg-[right_6px_center] bg-no-repeat bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]";
+  "h-8 cursor-pointer appearance-none rounded-lg bg-transparent pl-7 pr-6 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-200/70 focus-visible:outline-2 focus-visible:outline-purple-500 dark:text-zinc-300 dark:hover:bg-zinc-700 [&>option]:bg-white [&>option]:text-gray-900 dark:[&>option]:bg-zinc-900 dark:[&>option]:text-zinc-100 bg-[length:12px] bg-[right_6px_center] bg-no-repeat bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]";
+
+// Sotto queste larghezze del campo (non dello schermo) del menu resta solo l'icona.
+const effortSelectClass = `${selectClass} @max-md:w-8 @max-md:bg-none @max-md:px-0 @max-md:text-transparent`;
+const modelSelectClass = `${selectClass} max-w-[11rem] truncate @max-2xl:w-8 @max-2xl:bg-none @max-2xl:px-0 @max-2xl:text-transparent`;
 
 const CONFIGURE_LOCAL = "__configure_local__";
 
@@ -176,7 +180,7 @@ export function AiPreferencePickers({
         <select
           value={prefs.effort}
           onChange={(e) => onChange({ ...prefs, effort: e.target.value as AiEffort })}
-          className={selectClass}
+          className={effortSelectClass}
         >
           {AI_EFFORT_ORDER.map((key) => (
             <option key={key} value={key}>
@@ -202,7 +206,7 @@ export function AiPreferencePickers({
             }
             onChange({ ...prefs, provider: e.target.value === "local" ? "local" : "cloud" });
           }}
-          className={`${selectClass} max-w-[11rem] truncate max-sm:w-8 max-sm:bg-none max-sm:px-0 max-sm:text-transparent`}
+          className={modelSelectClass}
         >
           <option value="cloud">Resumari</option>
           {localReady && <option value="local">Locale: {prefs.local.model}</option>}
@@ -245,14 +249,14 @@ export function CreditsMeter({
         aria-valuemax={usage.limit}
         aria-valuenow={usage.used}
         aria-valuetext={description}
-        className="hidden h-1 w-12 overflow-hidden rounded-full bg-gray-200 sm:block dark:bg-zinc-700"
+        className="hidden h-1 w-12 overflow-hidden rounded-full bg-gray-200 @2xl:block dark:bg-zinc-700"
       >
         <div className={`h-full rounded-full transition-[width] duration-300 ${barColor}`} style={{ width: `${percent}%` }} />
       </div>
       {level === "ok" || usingLocalModel ? (
         <span className="tabular-nums">
           {count}
-          <span className="hidden sm:inline"> crediti</span>
+          <span className="hidden @2xl:inline"> crediti</span>
         </span>
       ) : (
         <Link

@@ -9,9 +9,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastProvider";
-import { clearSession, useSessionRestored } from "@/lib/session";
+import { clearSession, refreshUser, useSessionRestored } from "@/lib/session";
 import { alignTimestampsInMarkdown, NO_TRANSCRIPT_MESSAGE, transcriptsForMessages, type TimedSegment } from "@/lib/timestamps";
 import { splitForRegenerate, toChatHistory } from "@/lib/chat-history";
+import { enterKeyAction, videoToRequest } from "@/lib/chat-input";
 import { readSseStream } from "@/lib/sse";
 import { isLocalModelReady } from "@/lib/ai-preferences";
 import { streamLocalChat, LocalModelError } from "@/lib/local-model";
@@ -55,6 +56,7 @@ import {
   Download,
   Image as ImageIcon,
   Lock,
+  Loader2,
 } from "lucide-react";
 
 /**
@@ -203,6 +205,8 @@ function ChatContent() {
     if (videoId) {
       const url = `https://www.youtube.com/watch?v=${videoId}`;
       setVideoUrl(url);
+      // Senza parametro, ricaricare la pagina non addebita di nuovo il video.
+      window.history.replaceState(null, "", "/chat");
 
       const fetchAndStart = async () => {
         setIsAnalyzing(true);
@@ -216,7 +220,7 @@ function ChatContent() {
           if (res.ok) {
             const videoInfo = await res.json();
             // Crea la chat e usa i dati completi per evitare una seconda chiamata API
-            const newId = await createNewChatWithVideo(videoInfo, url, videoInfo);
+            const newId = await createNewChatWithVideo(videoInfo, videoInfo);
 
             if (action === "transcript") {
               await handleSendWithText("Trascrivi questo video", newId);
@@ -261,6 +265,8 @@ function ChatContent() {
     aiPrefsRef.current = aiPrefs;
   }, [aiPrefs]);
   const [input, setInput] = useState("");
+  // Il video del messaggio si sta caricando: niente secondo invio nel frattempo.
+  const [isSending, setIsSending] = useState(false);
   const [attachedImage, setAttachedImage] = useState<File | null>(null);
   const [attachedImagePreview, setAttachedImagePreview] = useState<string | null>(null);
   const [aiStatus, setAiStatus] = useState<"idle" | "processing" | "thinking" | "writing">("idle");
@@ -371,6 +377,7 @@ function ChatContent() {
     } catch (e) {
       console.error("Error parsing user", e);
     }
+    refreshUser().then((fresh) => fresh && setUser(fresh));
 
     const loadFromServer = async () => {
       try {
@@ -452,6 +459,14 @@ function ChatContent() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Il campo segue il testo comunque cambi: scritto, inviato, svuotato o in modifica.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [input, hasStartedChat]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   // Ref (non state): durante lo streaming i messaggi si aggiornano spesso e
@@ -481,8 +496,6 @@ function ChatContent() {
    */
   const handleLogout = () => {
     clearSession();
-    localStorage.removeItem(CHATS_STORAGE_KEY);
-    localStorage.removeItem(MESSAGES_STORAGE_KEY);
     router.push("/");
   };
 
@@ -726,51 +739,7 @@ function ChatContent() {
         return;
       }
 
-      if (videoInputInfo?.videoId === videoId) {
-        return;
-      }
-
-      setVideoInputLoading(true);
-      try {
-        const response = await fetch("/api/video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ videoUrl }),
-        });
-        if (response.ok) {
-          const data = await response.json();
-          setVideoInputInfo({
-            videoId: data.videoId || videoId,
-            title: data.title || "Video",
-            channelTitle: data.channelTitle || "Canale sconosciuto",
-            thumbnail: data.thumbnail || `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-            viewCount: data.viewCount || 0,
-            likeCount: data.likeCount || 0,
-            publishedAt: data.publishedAt || "",
-          });
-        } else {
-          setVideoInputInfo({
-            videoId,
-            title: "Video",
-            channelTitle: "Canale sconosciuto",
-            thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-            viewCount: 0,
-            likeCount: 0,
-            publishedAt: "",
-          });
-        }
-      } catch (err) {
-        setVideoInputInfo({
-          videoId,
-          title: "Video",
-          channelTitle: "Canale sconosciuto",
-          thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-          viewCount: 0,
-          likeCount: 0,
-          publishedAt: "",
-        });
-      }
-      setVideoInputLoading(false);
+      await loadVideoFromInput(videoUrl);
     } else {
       if (!isChannel) {
         setVideoInputError(
@@ -792,7 +761,7 @@ function ChatContent() {
     setCurrentVideoStartTime(0);
     setHasStartedChat(true);
     // Dati già scaricati incollando il link: richiederli costerebbe un altro credito.
-    createNewChatWithVideo(videoInputInfo, undefined, videoInputInfo.data);
+    createNewChatWithVideo(videoInputInfo, videoInputInfo.data);
   };
 
   /**
@@ -803,73 +772,58 @@ function ChatContent() {
     setIsAnalyzing(false);
   };
 
+  /** Aggiorna i crediti mostrati con quelli appena restituiti dal server. */
+  const updateCredits = (credits: number) => {
+    setUser((prev: any) => {
+      const updated = { ...prev, credits };
+      localStorage.setItem("user", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  // Video già chiesto dal campo iniziale.
+  const requestedVideoRef = useRef<string | null>(null);
+
   /**
-   * Rileva automaticamente se l'utente ha incollato un link YouTube nell'input
+   * Carica il video appena nel campo iniziale c'è un link valido
    */
-  const handleAutoDetectVideo = async (url: string) => {
-    const videoId = getYouTubeVideoId(url);
-    const isChannel = isYouTubeChannel(url);
-
-    if (!videoId || isChannel) {
-      return;
-    }
-
-    setVideoUrl(url);
-    setVideoInputLoading(true);
+  const loadVideoFromInput = async (url: string) => {
+    const videoId = videoToRequest(url, requestedVideoRef.current);
+    if (videoId === undefined) return;
+    requestedVideoRef.current = videoId;
     setVideoInputInfo(null);
-    setVideoInputError("");
+    setVideoInputLoading(!!videoId);
+    if (!videoId) return;
 
+    let error = "Errore di rete. Riprova.";
+    let data: any = null;
     try {
       const response = await fetch("/api/video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ videoUrl: url }),
       });
-      if (response.ok) {
-        const data = await response.json();
-        setVideoInputInfo({
-          videoId: data.videoId || videoId,
-          title: data.title || "Video",
-          channelTitle: data.channelTitle || "Canale sconosciuto",
-          thumbnail: data.thumbnail || `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-          viewCount: data.viewCount || 0,
-          likeCount: data.likeCount || 0,
-          publishedAt: data.publishedAt || "",
-          detected: true,
-          data,
-        });
-      } else {
-        setVideoInputInfo({
-          videoId,
-          title: "Video",
-          channelTitle: "Canale sconosciuto",
-          thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-          viewCount: 0,
-          likeCount: 0,
-          publishedAt: "",
-          detected: true,
-        });
-      }
-    } catch (err) {
-      setVideoInputInfo({
-        videoId,
-        title: "Video",
-        channelTitle: "Canale sconosciuto",
-        thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
-        viewCount: 0,
-        likeCount: 0,
-        publishedAt: "",
-        detected: true,
-      });
-    }
+      const body = await response.json();
+      if (response.ok) data = body;
+      else error = body.message || error;
+    } catch { /* resta l'errore di rete */ }
+
+    if (typeof data?.credits === "number") updateCredits(data.credits);
+    // Nel frattempo il link è cambiato: questa risposta non serve più.
+    if (requestedVideoRef.current !== videoId) return;
     setVideoInputLoading(false);
+    if (data) {
+      setVideoInputInfo({ ...data, data, detected: true });
+    } else {
+      requestedVideoRef.current = null;
+      setVideoInputError(error);
+    }
   };
 
   /**
    * Crea una nuova chat nel database e inizializza i messaggi con i dati del video
    */
-  const createNewChatWithVideo = async (videoInfo: any, urlOverride?: string, fullVideoData?: any) => {
-    const url = urlOverride || videoUrl;
+  const createNewChatWithVideo = async (videoInfo: any, videoData: any) => {
     const newId = Date.now();
     const newChat = {
       id: newId,
@@ -882,22 +836,6 @@ function ChatContent() {
     setChats((prev: any[]) => [newChat, ...prev]);
     setActiveChatId(newId);
     setChatMessagesMap((prev) => ({ ...prev, [newId]: [] }));
-
-    let videoData = fullVideoData;
-    if (!videoData) {
-      try {
-        const res = await fetch("/api/video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ videoUrl: url }),
-        });
-        if (res.ok) {
-          videoData = await res.json();
-        }
-      } catch (e) {
-        console.error("Error fetching video data:", e);
-      }
-    }
 
     const initialMessage = {
       text: videoData?.transcript?.length ? "Video caricato. Come posso aiutarti con l'analisi?" : NO_TRANSCRIPT_MESSAGE,
@@ -1108,13 +1046,7 @@ function ChatContent() {
 
       paint(stripEmoji(fullText));
 
-      if (credits !== null) {
-        setUser((prev: any) => {
-          const updated = { ...prev, credits };
-          localStorage.setItem("user", JSON.stringify(updated));
-          return updated;
-        });
-      }
+      if (credits !== null) updateCredits(credits);
 
       if (videoFromStream && !currentVideoId) {
         setCurrentVideoId(videoFromStream);
@@ -1377,7 +1309,7 @@ function ChatContent() {
    * Gestore principale del pulsante "Invia": gestisce testo, immagini e modifica messaggi
    */
   const handleSend = async () => {
-    if (!input.trim() && !attachedImage) return;
+    if (isSending || (!input.trim() && !attachedImage)) return;
     // Pool crediti esaurito: l'invio è bloccato finché l'utente non fa upgrade.
     if (creditsBlocked) {
       addToast?.(creditsBlocked, "error");
@@ -1397,7 +1329,6 @@ function ChatContent() {
       });
       setInput("");
       setEditingMessageId(null);
-      textareaRef.current?.style && (textareaRef.current.style.height = "auto");
       return;
     }
 
@@ -1405,6 +1336,7 @@ function ChatContent() {
 
     let videoInfo: any = null;
     if (videoId) {
+      setIsSending(true);
       try {
         const videoRes = await fetch("/api/video", {
           method: "POST",
@@ -1422,6 +1354,8 @@ function ChatContent() {
         }
       } catch (e) {
         console.error("Error fetching video info:", e);
+      } finally {
+        setIsSending(false);
       }
     }
 
@@ -1868,8 +1802,6 @@ function ChatContent() {
       if (!el) return;
       el.focus();
       el.setSelectionRange(prompt.length, prompt.length);
-      el.style.height = "auto";
-      el.style.height = el.scrollHeight + "px";
     }, 0);
   };
 
@@ -1977,12 +1909,7 @@ function ChatContent() {
                       onChange={(e) => {
                         setVideoUrl(e.target.value);
                         setVideoInputError("");
-                        setVideoInputInfo(null);
-                        handleAutoDetectVideo(e.target.value);
-                      }}
-                      onPaste={(e) => {
-                        const pastedText = e.clipboardData.getData('text');
-                        handleAutoDetectVideo(pastedText);
+                        loadVideoFromInput(e.target.value);
                       }}
                       placeholder={
                         videoInputMode === "video"
@@ -2083,6 +2010,17 @@ function ChatContent() {
                         </button>
                       )}
                     </div>
+                  )}
+
+                  {videoInputInfo && !videoInputLoading && !isAnalyzing && (
+                    <button
+                      type="button"
+                      onClick={startChatWithVideo}
+                      className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl font-bold text-sm hover:bg-black dark:hover:bg-zinc-300 transition-all transform hover:-translate-y-0.5 shadow-lg shadow-gray-200 dark:shadow-none active:scale-95"
+                    >
+                      <Sparkles size={16} />
+                      Inizia la chat
+                    </button>
                   )}
 
                   {!videoInputInfo && !videoInputLoading && (
@@ -2327,7 +2265,7 @@ function ChatContent() {
               )}
 
               <div
-                className="relative group"
+                className="@container relative group"
                 onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }}
                 onDragLeave={(e) => { e.currentTarget.classList.remove('drag-over'); }}
                 onDrop={(e) => {
@@ -2346,7 +2284,7 @@ function ChatContent() {
                     <Pencil size={12} className="text-purple-600 shrink-0" />
                     <span className="text-purple-700 dark:text-purple-300 font-medium flex-1">Modifica messaggio</span>
                     <button
-                      onClick={() => { setEditingMessageId(null); setInput(""); textareaRef.current && (textareaRef.current.style.height = "auto"); }}
+                      onClick={() => { setEditingMessageId(null); setInput(""); }}
                       className="text-purple-500 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 p-1 rounded-md transition-colors"
                     >
                       <X size={14} />
@@ -2394,16 +2332,14 @@ function ChatContent() {
                   ref={textareaRef}
                   rows={1}
                   value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    e.target.style.height = "auto";
-                    e.target.style.height = e.target.scrollHeight + "px";
+                  readOnly={isSending}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    const action = enterKeyAction(e.nativeEvent, isTyping || isSending);
+                    if (action === "default") return;
+                    e.preventDefault();
+                    if (action === "send") handleSend();
                   }}
-                  onKeyDown={(e: any) =>
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    (e.preventDefault(), isTyping ? handleCancel() : handleSend())
-                  }
                   onPaste={(e) => {
                     const items = Array.from(e.clipboardData.items);
                     const imgItem = items.find(i => i.type.startsWith('image/'));
@@ -2416,7 +2352,7 @@ function ChatContent() {
                       }
                     }
                   }}
-                  placeholder="Chiedi a Resumari di analizzare qualcosa..."
+                  placeholder="Chiedi qualcosa a Resumari..."
                   title="Shift+Invio per andare a capo"
                   className="block w-full max-h-48 bg-transparent px-4 pt-3 pb-1 text-sm font-medium focus:outline-none resize-none overflow-y-auto"
                 />
@@ -2432,7 +2368,7 @@ function ChatContent() {
                 </button>
                 <ChatToolsMenu
                   suggestions={suggestedQuestions}
-                  disabled={isTyping}
+                  disabled={isTyping || isSending}
                   onPick={fillInput}
                   onNewVideoChat={createNewChat}
                   onNewDocChat={createNewDocChat}
@@ -2442,8 +2378,8 @@ function ChatContent() {
                 <button
                   type="button"
                   onClick={isTyping ? handleCancel : handleSend}
-                  disabled={!isTyping && ((!input.trim() && !attachedImage) || !!creditsBlocked)}
-                  aria-label={isTyping ? "Interrompi risposta" : "Invia"}
+                  disabled={!isTyping && (isSending || (!input.trim() && !attachedImage) || !!creditsBlocked)}
+                  aria-label={isTyping ? "Interrompi risposta" : isSending ? "Caricamento del video" : "Invia"}
                   className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
                     isTyping
                       ? "bg-red-500 text-white shadow-lg animate-pulse"
@@ -2453,7 +2389,7 @@ function ChatContent() {
                   }`}
                   title={creditsBlocked ? "Limite del piano raggiunto" : undefined}
                 >
-                  {isTyping ? <Square size={14} className="fill-current" /> : <Send size={16} />}
+                  {isTyping ? <Square size={14} className="fill-current" /> : isSending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
                 </button>
                 </div>
                 </div>

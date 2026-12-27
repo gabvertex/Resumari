@@ -90,12 +90,33 @@ export function saveUser(user: unknown) {
 }
 
 /**
+ * Rilegge il profilo dal server. Il LocalStorage resta fermo al login: senza questa
+ * lettura crediti e piano non cambiano dopo una trascrizione o un pagamento.
+ */
+export async function refreshUser(): Promise<StoredUser | null> {
+  const token = readStoredToken();
+  if (!token) return null;
+  try {
+    const res = await fetch("/api/profile", { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return null;
+    const user = (await res.json()) as StoredUser;
+    saveUser(user);
+    return user;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Effettua il logout completo dell'utente.
  * Rimuove i dati dal LocalStorage, notifica l'estensione e invalida il cookie di sessione NextAuth.
  */
 export function clearSession() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  // Sono salvate sul server: lasciate qui, le vedrebbe chi accede dopo su questo browser.
+  localStorage.removeItem("resumari_chats");
+  localStorage.removeItem("resumari_chat_messages");
   syncLogoutToExtension();
   notifyAuthStateLogout();
 

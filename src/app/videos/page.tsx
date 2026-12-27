@@ -712,7 +712,7 @@ export default function Videos() {
                   {selectedVideo.transcript &&
                   selectedVideo.transcript.length > 0 ? (
                     <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-xs font-bold rounded-md">
-                      {selectedVideo.transcript.length} parole
+                      {selectedVideo.transcript.map((s: any) => s.text).join(" ").trim().split(/\s+/).length} parole
                     </span>
                   ) : (
                     <span className="px-2 py-1 bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-zinc-400 text-xs font-bold rounded-md">

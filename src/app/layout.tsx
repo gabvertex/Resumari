@@ -4,7 +4,6 @@ import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import PageTransition from "@/components/PageTransition";
-import PendingTranscriptHandler from "@/components/PendingTranscriptHandler";
 import ConsentedAnalytics from "@/components/ConsentedAnalytics";
 import CookieBanner from "@/components/CookieBanner";
 
@@ -108,7 +107,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col font-sans">
         <Providers>
-          <PendingTranscriptHandler />
           <PageTransition>{children}</PageTransition>
           {/* Misurazione solo con consenso: vedi CookieBanner e @/lib/consent. */}
           <ConsentedAnalytics />

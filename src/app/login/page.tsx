@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { signIn } from "next-auth/react";
 import { saveSession, saveUser } from "@/lib/session";
 import { getPlanLimit } from "@/lib/plans";
-import { safeCallbackUrl } from "@/lib/callback-url";
+import { afterLoginUrl, safeCallbackUrl } from "@/lib/callback-url";
 import { useLanguage } from "@/components/LanguageContext";
 import {
   Mail,
@@ -183,10 +183,7 @@ function LoginForm({ locale, onSwitch }: { locale: string; onSwitch: (delta: num
       // altrimenti la richiesta resterebbe in attesa senza mai partire.
       setTimeout(() => {
         if (callbackUrl) return window.location.assign(callbackUrl);
-        const hasPending =
-          localStorage.getItem("resumari_pending_video") ||
-          localStorage.getItem("resumari_pending_channel");
-        router.push(hasPending ? "/videos" : "/");
+        router.push(afterLoginUrl());
       }, 1500);
     } catch {
       setMessage({ text: locale === 'it' ? "Errore di rete. Riprova più tardi." : "Network error. Please try again later.", type: "error" });
@@ -196,7 +193,7 @@ function LoginForm({ locale, onSwitch }: { locale: string; onSwitch: (delta: num
   };
 
   const handleGoogleLogin = async () => {
-    await signIn("google", { callbackUrl: callbackUrl || "/" });
+    await signIn("google", { callbackUrl: callbackUrl || afterLoginUrl() });
   };
 
   return (
@@ -304,10 +301,7 @@ function SignupForm({ locale, onSwitch }: { locale: string; onSwitch: (delta: nu
         // Come per il login: una trascrizione in coda ha priorità sulla home.
         setTimeout(() => {
           if (callbackUrl) return window.location.assign(callbackUrl);
-          const hasPending =
-            localStorage.getItem("resumari_pending_video") ||
-            localStorage.getItem("resumari_pending_channel");
-          router.push(hasPending ? "/videos" : "/");
+          router.push(afterLoginUrl());
         }, 1500);
       } else {
         setMessage({ text: data.message || (locale === 'it' ? "Errore durante la registrazione" : "Error during signup"), type: "error" });
@@ -320,7 +314,7 @@ function SignupForm({ locale, onSwitch }: { locale: string; onSwitch: (delta: nu
   };
 
   const handleGoogleLogin = async () => {
-    await signIn("google", { callbackUrl: callbackUrl || "/" });
+    await signIn("google", { callbackUrl: callbackUrl || afterLoginUrl() });
   };
 
   return (
@@ -400,7 +394,7 @@ function AuthPageContent() {
   const urlMode = searchParams.get("mode");
   const [prevMode, setPrevMode] = useState(urlMode);
   const [mode, setMode] = useState(0);
-  const [[activeIndex, direction], setActiveIndex] = useState([0, 0]);
+  const [[activeIndex, direction], setActiveIndex] = useState(urlMode === "signup" ? [1, 1] : [0, 0]);
 
   // Adjust state during render when the ?mode= URL changes (signup link),
   // instead of calling setState inside an effect.

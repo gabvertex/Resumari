@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getSupabaseClient } from "@/lib/supabase";
+import { afterLoginUrl } from "@/lib/callback-url";
 import { saveSession } from "@/lib/session";
 
 function CallbackContent() {
@@ -50,7 +51,7 @@ function CallbackContent() {
         const data = await res.json();
         saveSession(data.token, data.user);
 
-        window.location.href = "/";
+        window.location.href = afterLoginUrl();
       } catch (err: any) {
         console.error("Auth callback error:", err);
         setError(err.message || "Errore durante l'accesso");

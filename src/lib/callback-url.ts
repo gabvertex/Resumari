@@ -12,3 +12,10 @@ export function safeCallbackUrl(raw: string | null | undefined): string | undefi
     return undefined;
   }
 }
+
+/** Pagina dopo il login: chi ha incollato un link nella home torna alla sua trascrizione. */
+export function afterLoginUrl(): string {
+  const pending =
+    localStorage.getItem('resumari_pending_video') || localStorage.getItem('resumari_pending_channel');
+  return pending ? '/videos' : '/';
+}
