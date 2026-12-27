@@ -811,7 +811,8 @@ export default function Settings() {
                 <p className="text-xs text-gray-500 dark:text-zinc-400">
                   Verranno eliminati tutti i tuoi dati, chat e contenuti
                   associati al tuo account. Un eventuale abbonamento viene
-                  disdetto subito, senza rimborso del periodo residuo.
+                  disdetto subito, senza rimborso del periodo residuo. Resta il
+                  diritto di recesso entro 14 giorni dall&apos;acquisto.
                 </p>
                 <div className="flex gap-3">
                   <button

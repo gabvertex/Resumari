@@ -1,12 +1,13 @@
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import Breadcrumb from "../../components/Breadcrumb";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Termini di Servizio",
   description:
-    "Le regole per usare Resumari: account, piani e pagamenti, uso consentito, proprietà intellettuale e responsabilità. Testo completo in italiano.",
+    "Le regole per usare Resumari: account, piani, pagamenti e recesso, uso consentito, proprietà intellettuale e responsabilità. Testo completo in italiano.",
   path: "/terms",
 });
 
@@ -23,7 +24,7 @@ export default function TermsOfService() {
           </span>
         </h1>
         <p className="text-sm text-gray-400 dark:text-gray-500 mb-12">
-          Ultimo aggiornamento: 28 marzo 2026
+          Ultimo aggiornamento: 27 dicembre 2026
         </p>
 
         <div className="space-y-10 text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -32,7 +33,8 @@ export default function TermsOfService() {
               1. Accettazione dei Termini
             </h2>
             <p>
-              Accedendo e utilizzando Resumari (&quot;Piattaforma&quot;), accetti di essere
+              Resumari (&quot;Piattaforma&quot;) è un servizio offerto da Vertex Startup
+              (&quot;noi&quot;). Accedendo e utilizzando la Piattaforma, accetti di essere
               vincolato dai presenti Termini di Servizio. Se non accetti questi
               termini, non utilizzare la Piattaforma.
             </p>
@@ -87,8 +89,9 @@ export default function TermsOfService() {
                 rinnovano automaticamente fino alla disdetta.
               </li>
               <li>
-                Puoi cancellare il tuo abbonamento in qualsiasi momento dalle
-                impostazioni del profilo.
+                Puoi disdire l&apos;abbonamento in qualsiasi momento dalle Impostazioni: non
+                ci saranno altri addebiti e il piano resta attivo fino alla fine del periodo
+                già pagato. Se invece elimini l&apos;account, l&apos;abbonamento termina subito.
               </li>
               <li>
                 I prezzi possono essere soggetti a modifiche con preavviso di almeno
@@ -97,9 +100,46 @@ export default function TermsOfService() {
             </ul>
           </section>
 
+          <section id="recesso" className="scroll-mt-28">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
+              5. Diritto di recesso
+            </h2>
+            <p className="mb-3">
+              Se acquisti come consumatore, puoi recedere entro 14 giorni dall&apos;acquisto di
+              un piano, senza dare spiegazioni e senza costi.
+            </p>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                <strong>Come fare:</strong> prima che scadano i 14 giorni scrivi a{" "}
+                <a
+                  href="mailto:gabriele.forestieri0912@gmail.com"
+                  className="text-purple-600 font-semibold hover:underline"
+                >
+                  gabriele.forestieri0912@gmail.com
+                </a>{" "}
+                o dalla pagina{" "}
+                <Link href="/support" className="text-purple-600 font-semibold hover:underline">
+                  Supporto
+                </Link>
+                . Indica il tuo nome, l&apos;email del tuo account, il piano acquistato e che vuoi
+                recedere dal contratto. Ti confermiamo via email di aver ricevuto la richiesta.
+              </li>
+              <li>
+                <strong>Rimborso:</strong> ti restituiamo l&apos;intero importo pagato per
+                quell&apos;acquisto entro 14 giorni dalla tua comunicazione, con lo stesso metodo
+                di pagamento. L&apos;abbonamento viene chiuso e i crediti del piano annullati.
+              </li>
+              <li>
+                <strong>Differenza dalla disdetta:</strong> la disdetta dalle Impostazioni ferma i
+                rinnovi ma non dà diritto a un rimborso. Per il recesso devi scriverci, anche se
+                hai già disdetto o eliminato l&apos;account.
+              </li>
+            </ul>
+          </section>
+
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              5. Utilizzo Consentito
+              6. Utilizzo Consentito
             </h2>
             <p className="mb-3">Ti impegni a non utilizzare la Piattaforma per:</p>
             <ul className="list-disc pl-6 space-y-2">
@@ -119,11 +159,11 @@ export default function TermsOfService() {
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              6. Proprietà Intellettuale
+              7. Proprietà Intellettuale
             </h2>
             <p>
               Tutti i diritti sulla Piattaforma, incluso il design, il codice, il
-              marchio &quot;Resumari&quot; e i contenuti originali, appartengono a Resumari. I
+              marchio &quot;Resumari&quot; e i contenuti originali, appartengono a Vertex Startup. I
               contenuti generati dall&apos;IA sono forniti come output del servizio e
               l&apos;utente è responsabile del loro utilizzo.
             </p>
@@ -131,20 +171,21 @@ export default function TermsOfService() {
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              7. Limitazione di Responsabilità
+              8. Limitazione di Responsabilità
             </h2>
             <p>
               La Piattaforma viene fornita &quot;così com&apos;è&quot; senza garanzie di alcun tipo.
               Resumari non garantisce l&apos;accuratezza, la completezza o l&apos;affidabilità
               dei risultati generati dall&apos;IA. Non siamo responsabili per danni
               diretti, indiretti, incidentali o consequenziali derivanti dall&apos;uso
-              della Piattaforma.
+              della Piattaforma, nei limiti consentiti dalla legge. Restano validi i diritti
+              che la legge riconosce ai consumatori.
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              8. Sospensione e Terminazione
+              9. Sospensione e Terminazione
             </h2>
             <p>
               Ci riserviamo il diritto di sospendere o terminare il tuo account in
@@ -156,7 +197,7 @@ export default function TermsOfService() {
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              9. Modifiche ai Termini
+              10. Modifiche ai Termini
             </h2>
             <p>
               Possiamo aggiornare questi Termini di Servizio in qualsiasi momento. Le
@@ -168,20 +209,22 @@ export default function TermsOfService() {
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              10. Legge Applicabile
+              11. Legge Applicabile
             </h2>
             <p>
               Questi termini sono regolati dalle leggi italiane. Qualsiasi controversia
-              sarà sottoposta alla giurisdizione esclusiva dei tribunali italiani.
+              sarà sottoposta ai tribunali italiani. Se sei un consumatore, è competente il
+              giudice del luogo in cui hai la residenza o il domicilio.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">11. Contatti</h2>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">12. Contatti</h2>
             <p>
-              Per domande sui Termini di Servizio, contattaci all&apos;indirizzo:{" "}
+              Resumari è un servizio di Vertex Startup. Per domande sui Termini di Servizio,
+              contattaci all&apos;indirizzo:{" "}
               <a
-                                href="mailto:gabriele.forestieri0912@gmail.com"
+                href="mailto:gabriele.forestieri0912@gmail.com"
                 className="text-purple-600 font-semibold hover:underline"
               >
                 gabriele.forestieri0912@gmail.com

@@ -604,7 +604,8 @@ export default function DocsPage() {
             <Note>
               Per disdire un piano a pagamento apri <A href="/settings">Impostazioni</A>, sezione
               Abbonamento: resta attivo fino alla fine del periodo pagato. Eliminare l’account
-              disdice subito l’abbonamento, senza rimborso del periodo residuo.
+              disdice subito l’abbonamento, senza rimborso del periodo residuo. Resta
+              il <A href="/terms#recesso">diritto di recesso</A> entro 14 giorni dall’acquisto.
             </Note>
           </Section>
 

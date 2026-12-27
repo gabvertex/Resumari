@@ -23,7 +23,7 @@ export default function PrivacyPolicy() {
           </span>
         </h1>
         <p className="text-sm text-gray-400 dark:text-gray-500 mb-12">
-          Ultimo aggiornamento: 13 dicembre 2026
+          Ultimo aggiornamento: 27 dicembre 2026
         </p>
 
         <div className="space-y-10 text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -32,9 +32,9 @@ export default function PrivacyPolicy() {
               1. Introduzione
             </h2>
             <p>
-              Resumari (&quot;noi&quot;, &quot;nostro&quot;, &quot;la
-              Piattaforma&quot;) si impegna a proteggere la privacy dei propri
-              utenti. La presente Privacy Policy descrive come raccogliamo,
+              Resumari (&quot;la Piattaforma&quot;) è un servizio di Vertex Startup
+              (&quot;noi&quot;), titolare del trattamento dei tuoi dati personali. Trovi il
+              contatto in fondo a questa pagina. La presente Privacy Policy descrive come raccogliamo,
               utilizziamo, conserviamo e proteggiamo le informazioni personali
               quando utilizzi il nostro sito web, le nostre estensioni del
               browser e i servizi correlati.
@@ -91,6 +91,12 @@ export default function PrivacyPolicy() {
                 l&apos;esperienza utente.
               </li>
             </ul>
+            <p className="mt-3">
+              Trattiamo i dati per eseguire il contratto con te (account, servizi, pagamenti e
+              assistenza), per rispettare obblighi di legge, per il nostro legittimo interesse a
+              proteggere la Piattaforma dagli abusi e, solo per la misurazione delle visite, con
+              il tuo consenso.
+            </p>
           </section>
 
           <section>
@@ -156,9 +162,22 @@ export default function PrivacyPolicy() {
               <li>Accedere ai tuoi dati personali.</li>
               <li>Richiedere la rettifica o la cancellazione dei dati.</li>
               <li>Portabilità dei dati.</li>
-              <li>Opporti al trattamento dei dati.</li>
+              <li>Opporti al trattamento dei dati o chiederne la limitazione.</li>
               <li>Revocare il consenso in qualsiasi momento.</li>
             </ul>
+            <p className="mt-3">
+              Per esercitarli scrivi al contatto in fondo alla pagina. Puoi anche presentare
+              reclamo al{" "}
+              <a
+                href="https://www.garanteprivacy.it"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-purple-600 font-semibold hover:underline"
+              >
+                Garante per la protezione dei dati personali
+              </a>
+              .
+            </p>
           </section>
 
           <section id="cookie" className="scroll-mt-28">
@@ -273,10 +292,10 @@ export default function PrivacyPolicy() {
               11. Contatti
             </h2>
             <p>
-              Per qualsiasi domanda relativa a questa Privacy Policy, contattaci
-              all&apos;indirizzo:{" "}
+              Titolare del trattamento: Vertex Startup. Per qualsiasi domanda relativa a questa
+              Privacy Policy, contattaci all&apos;indirizzo:{" "}
               <a
-                                href="mailto:gabriele.forestieri0912@gmail.com"
+                href="mailto:gabriele.forestieri0912@gmail.com"
                 className="text-purple-600 font-semibold hover:underline"
               >
                 gabriele.forestieri0912@gmail.com
