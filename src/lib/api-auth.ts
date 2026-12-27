@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import { findApiKeyByKeyHash, touchApiKey, findUserById } from '@/lib/db'
 import type { User } from '@/lib/types'
 import { verifyAccessToken } from '@/lib/mcp-oauth'
+import { isGrantActive } from '@/lib/agentcloud-grants'
 import { renewCreditsIfDue } from '@/lib/credits'
 import { isSessionCurrent, verifySessionToken } from '@/lib/session-token'
 import { RATE_LIMIT_RETENTION_MS } from '@/lib/rate-limit'
@@ -141,11 +142,13 @@ export async function authenticateApiRequest(request: Request): Promise<ApiAuthR
 
   let userId: string | undefined
   let pv: string | undefined
+  let gid: string | undefined
   try {
     // Token OAuth MCP.
     const access = verifyAccessToken(token)
     userId = access.userId
     pv = access.pv
+    gid = access.gid
   } catch {
     // JWT di sessione emesso da /api/auth/register e /api/auth/login.
     const session = verifySessionToken(token)
@@ -163,7 +166,8 @@ export async function authenticateApiRequest(request: Request): Promise<ApiAuthR
   }
 
   const found = await findUserById(userId)
-  if (!found || !isSessionCurrent(pv, found)) {
+  // Con `gid` il token vale solo finché l'utente non scollega AgentCloud.
+  if (!found || !isSessionCurrent(pv, found) || (gid && !(await isGrantActive(userId, gid)))) {
     return { authenticated: false, error: 'invalid_token', status: 401 }
   }
   const user = await renewCreditsIfDue(found)

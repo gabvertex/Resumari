@@ -21,6 +21,7 @@ import { AiPreferencePickers, ChatToolsMenu, CreditsMeter } from "@/components/c
 import ConfirmDialog from "@/components/ConfirmDialog";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import MediaPanel from "@/components/chat/MediaPanel";
+import AgentHandoffDialog from "@/components/chat/AgentHandoffDialog";
 import { linkifyTimestampsForMarkdown, markdownComponents, stripEmoji } from "@/components/chat/markdown";
 import ReactMarkdown from "react-markdown";
 import { chatUrlTransform } from "@/lib/markdown-url";
@@ -1117,6 +1118,27 @@ function ChatContent() {
     }
   };
 
+  /** Risposta della chat da passare a un agente di AgentCloud (finestra aperta). */
+  const [handoffText, setHandoffText] = useState<string | null>(null);
+
+  /** Aggiunge alla conversazione la risposta dell'agente e la salva. */
+  const handleAgentReply = (agentName: string, instruction: string, reply: string) => {
+    const next = [
+      ...messages,
+      {
+        id: `agent-${Date.now()}`,
+        text: reply,
+        sender: "system",
+        agent: { name: agentName, instruction },
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      },
+    ];
+    setMessages(next);
+    updateChatMessagesMap(activeChatId, next);
+    syncToServer(activeChatId, chats.find((c: any) => c.id === activeChatId)?.title, next);
+    setHandoffText(null);
+  };
+
   /**
    * Gestisce il "Like" di un messaggio AI
    */
@@ -2025,6 +2047,11 @@ function ChatContent() {
                                     resta solo nella preview laterale (MediaPanel).
                                     I timestamp nel testo restano cliccabili e
                                     spostano la preview al secondaggio. */}
+                                {msg.agent && (
+                                  <p className="px-1 text-xs text-gray-500 dark:text-zinc-400 break-words">
+                                    <strong>{msg.agent.name}</strong> (AgentCloud): {msg.agent.instruction}
+                                  </p>
+                                )}
                                 {msg.text ? (
                                   msg.sender === "user" && msg.cancelled ? (
                                     <div className="px-5 py-3.5 rounded-2xl text-sm leading-relaxed break-words bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 rounded-br-sm border border-red-100 dark:border-red-900">
@@ -2077,7 +2104,8 @@ function ChatContent() {
                                     >
                                       <ThumbsDown size={13} />
                                     </button>
-                                    {messages.slice(0, idx).some((m: any) => m.sender === "user") && (
+                                    {/* La risposta di un agente non viene dall'AI di Resumari: niente Rigenera. */}
+                                    {!msg.agent && messages.slice(0, idx).some((m: any) => m.sender === "user") && (
                                       <button
                                         onClick={() => handleRegenerate(msg)}
                                         disabled={isTyping}
@@ -2087,6 +2115,14 @@ function ChatContent() {
                                         <RefreshCw size={13} />
                                       </button>
                                     )}
+                                    <button
+                                      onClick={() => setHandoffText(msg.text)}
+                                      disabled={isTyping}
+                                      className="ml-1 inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-xs hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200 transition-all disabled:opacity-40"
+                                    >
+                                      <Bot size={13} />
+                                      Passa a un agente
+                                    </button>
                                   </div>
                                 )}
                                 {msg.sender === "user" && msg.text && !msg.cancelled && (
@@ -2433,6 +2469,9 @@ function ChatContent() {
           </motion.div>
         )}
       </AnimatePresence>
+      {handoffText !== null && (
+        <AgentHandoffDialog text={handoffText} onClose={() => setHandoffText(null)} onReply={handleAgentReply} />
+      )}
     </div>
     </div>
   );

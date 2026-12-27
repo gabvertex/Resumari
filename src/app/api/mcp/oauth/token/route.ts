@@ -1,10 +1,35 @@
 import { NextResponse } from 'next/server'
-import { isAllowedRedirectUri, signAccessToken, verifyAuthCode, verifyPkce } from '@/lib/mcp-oauth'
+import {
+  ACCESS_TOKEN_TTL_SECONDS,
+  isAllowedRedirectUri,
+  signAccessToken,
+  signRefreshToken,
+  verifyAuthCode,
+  verifyPkce,
+  verifyRefreshToken,
+} from '@/lib/mcp-oauth'
+import { AGENTCLOUD_MCP_CALLBACK, createGrant, isGrantActive } from '@/lib/agentcloud-grants'
+import { findUserById } from '@/lib/db'
+import { isSessionCurrent } from '@/lib/session-token'
+
+function tokenResponse(accessToken: string, refreshToken?: string) {
+  return NextResponse.json(
+    {
+      access_token: accessToken,
+      token_type: 'Bearer',
+      expires_in: ACCESS_TOKEN_TTL_SECONDS,
+      scope: 'mcp:read',
+      ...(refreshToken ? { refresh_token: refreshToken } : {}),
+    },
+    { headers: { 'Cache-Control': 'no-store' } },
+  )
+}
 
 /**
  * Endpoint di scambio del codice di autorizzazione in token d'accesso.
  *
- * Sono supportati solo `authorization_code` con PKCE S256: il vecchio grant
+ * Sono supportati `authorization_code` con PKCE S256 e, solo per AgentCloud,
+ * `refresh_token` (vedi `agentcloud-grants.ts`). Il vecchio grant
  * `client_credentials` (dove il `client_id` veniva trattato come email e
  * bastava conoscere un'email registrata per ottenere un token) è stato
  * rimosso perché era un bypass di autenticazione.
@@ -27,6 +52,17 @@ export async function POST(request: Request) {
   const codeVerifier = typeof body.code_verifier === 'string' ? body.code_verifier : ''
   const clientId = typeof body.client_id === 'string' ? body.client_id : undefined
 
+  if (grantType === 'refresh_token') {
+    try {
+      const { userId, email, pv, gid } = verifyRefreshToken(typeof body.refresh_token === 'string' ? body.refresh_token : '')
+      const user = (await isGrantActive(userId, gid)) ? await findUserById(userId) : null
+      if (!user || !isSessionCurrent(pv, user)) throw new Error('invalid_grant')
+      return tokenResponse(signAccessToken({ userId, email, clientId, pv, gid }))
+    } catch {
+      return NextResponse.json({ error: 'invalid_grant' }, { status: 400 })
+    }
+  }
+
   if (grantType !== 'authorization_code') {
     return NextResponse.json({ error: 'unsupported_grant_type' }, { status: 400 })
   }
@@ -47,14 +83,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'invalid_grant', error_description: 'code_verifier non valido' }, { status: 400 })
     }
 
-    const accessToken = signAccessToken({ userId: payload.userId, email: payload.email, clientId, pv: payload.pv })
-
-    return NextResponse.json({
-      access_token: accessToken,
-      token_type: 'Bearer',
-      expires_in: 7 * 24 * 3600,
-      scope: 'mcp:read',
-    })
+    const { userId, email, pv } = payload
+    const gid = redirectUri === AGENTCLOUD_MCP_CALLBACK ? await createGrant(userId) : null
+    if (!gid) return tokenResponse(signAccessToken({ userId, email, clientId, pv }))
+    return tokenResponse(
+      signAccessToken({ userId, email, clientId, pv, gid }),
+      signRefreshToken({ userId, email, pv, gid }),
+    )
   } catch {
     // Codice scaduto, firmato con un altro segreto o PKCE non corrispondente:
     // stessa risposta per ogni caso, senza distinguere i dettagli.

@@ -32,7 +32,7 @@ describe('metadata OAuth', () => {
     const body = await res.json()
     expect(body.issuer).toBe(ORIGIN)
     expect(body.authorization_endpoint).toBe(`${ORIGIN}/api/mcp/oauth/authorize`)
-    expect(body.grant_types_supported).toEqual(['authorization_code'])
+    expect(body.grant_types_supported).toEqual(['authorization_code', 'refresh_token'])
     expect(body.grant_types_supported).not.toContain('client_credentials')
     expect(body.code_challenge_methods_supported).toEqual(['S256'])
   })

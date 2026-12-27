@@ -214,3 +214,20 @@ CREATE TABLE IF NOT EXISTS public.youtube_channels (
 );
 CREATE INDEX IF NOT EXISTS idx_youtube_channels_user_id ON public.youtube_channels(user_id);
 ALTER TABLE public.youtube_channels ENABLE ROW LEVEL SECURITY;
+
+-- Collegamento con AgentCloud (vedi migrations/migration-agentcloud.sql).
+CREATE TABLE IF NOT EXISTS public.agentcloud_connections (
+    user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
+    key_encrypted TEXT NOT NULL,
+    account_email TEXT,
+    connected_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.agentcloud_connections ENABLE ROW LEVEL SECURITY;
+
+-- Consenso dato ad AgentCloud: i token portano questo id.
+CREATE TABLE IF NOT EXISTS public.agentcloud_grants (
+    user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
+    id UUID NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.agentcloud_grants ENABLE ROW LEVEL SECURITY;

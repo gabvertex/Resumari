@@ -132,7 +132,7 @@ export default function PrivacyPolicy() {
                 FormSubmit (avvisi via email per le richieste di supporto e di recesso, che conserva per 30 giorni),
                 Vercel (hosting e, solo con il tuo consenso, misurazione anonima di visite e prestazioni)
                 e Google (accesso con Google e, se lo colleghi, lettura dei tuoi canali YouTube), che
-                operano sotto le rispettive politiche di privacy. Se scegli un modello AI locale, la trascrizione e le tue domande
+                operano sotto le rispettive politiche di privacy. Se colleghi AgentCloud, vedi la sezione 10. Se scegli un modello AI locale, la trascrizione e le tue domande
                 vengono inviate dal tuo browser direttamente al server sul tuo computer, senza passare
                 dai fornitori AI di Resumari.
               </li>
@@ -280,9 +280,31 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
+          <section id="agentcloud" className="scroll-mt-28">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
+              10. Collegamento con AgentCloud
+            </h2>
+            <p className="mb-3">
+              AgentCloud è un altro servizio di Vertex Startup. Il collegamento è facoltativo e ha due
+              versi, che attivi e togli separatamente dalle Impostazioni.
+            </p>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                <strong>Passare un testo a un agente:</strong> quando usi “Passa a un agente” inviamo ad
+                AgentCloud solo la risposta che hai scelto e la tua richiesta. Conserviamo l&apos;email
+                del tuo account AgentCloud e una chiave cifrata, cancellate quando scolleghi.
+              </li>
+              <li>
+                <strong>Usare Resumari dagli agenti:</strong> se dai il consenso, AgentCloud può chiedere
+                trascrizioni a tuo nome con i tuoi crediti e riceve il testo del video richiesto. Non può
+                leggere le tue conversazioni. Conserviamo solo l&apos;identificativo e la data del consenso.
+              </li>
+            </ul>
+          </section>
+
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              10. Modifiche a questa Privacy Policy
+              11. Modifiche a questa Privacy Policy
             </h2>
             <p>
               Ci riserviamo il diritto di aggiornare questa Privacy Policy. Le
@@ -294,7 +316,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-3">
-              11. Contatti
+              12. Contatti
             </h2>
             <p>
               Titolare del trattamento: Vertex Startup. Per qualsiasi domanda relativa a questa

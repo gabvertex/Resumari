@@ -72,4 +72,8 @@ export const TABLES = {
   MCP_JOBS: 'mcp_jobs',
   /** Canali YouTube collegati dall'utente (solo dati pubblici, nessun token). */
   YOUTUBE_CHANNELS: 'youtube_channels',
+  /** Chiave AgentCloud dell'utente, cifrata. */
+  AGENTCLOUD_CONNECTIONS: 'agentcloud_connections',
+  /** Consenso dato ad AgentCloud per usare Resumari. */
+  AGENTCLOUD_GRANTS: 'agentcloud_grants',
 } as const
