@@ -1,5 +1,6 @@
 import { Upload, Scissors, X } from "lucide-react";
 import { RefObject, SVGProps, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { groupTranscript } from "@/lib/timestamps";
 
 // Dopo un'interazione manuale con la lista, l'auto-scroll resta in pausa per questo tempo.
 const MANUAL_SCROLL_PAUSE_MS = 4000;
@@ -69,16 +70,7 @@ export default function MediaPanel({
   // Raggruppa le righe fini della trascrizione in segmenti della durata scelta.
   const groupedTranscript: TranscriptLine[] | undefined = useMemo(() => {
     if (!fullTranscript || fullTranscript.length === 0) return fullTranscript;
-    const buckets: { time: number; text: string }[] = [];
-    for (const line of fullTranscript) {
-      const t = line.time || 0;
-      const idx = Math.floor(t / segmentSeconds);
-      if (!buckets[idx]) buckets[idx] = { time: idx * segmentSeconds, text: "" };
-      buckets[idx].text += (buckets[idx].text ? " " : "") + line.text;
-    }
-    return buckets
-      .filter(Boolean)
-      .map((b) => ({ time: b.time, text: b.text, isKeyPoint: false }));
+    return groupTranscript(fullTranscript, segmentSeconds).map((b) => ({ ...b, isKeyPoint: false }));
   }, [fullTranscript, segmentSeconds]);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);

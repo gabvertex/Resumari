@@ -20,6 +20,17 @@ export type TimedSegment = {
   duration?: number;
 };
 
+/** Unisce le righe della trascrizione in blocchi di `seconds` secondi, da leggere e cliccare. */
+export function groupTranscript(segments: TimedSegment[], seconds: number): { time: number; text: string }[] {
+  const buckets: { time: number; text: string }[] = [];
+  for (const line of segments) {
+    const idx = Math.floor((line.time || 0) / seconds);
+    if (!buckets[idx]) buckets[idx] = { time: idx * seconds, text: "" };
+    buckets[idx].text += (buckets[idx].text ? " " : "") + line.text;
+  }
+  return buckets.filter(Boolean);
+}
+
 /** Lettere minime perché una trascrizione contenga parlato e non solo "[Musica]". */
 const MIN_SPOKEN_LETTERS = 12;
 /** Limite sui segmenti accettati dal client: un video di 10 ore ne ha circa 20.000. */

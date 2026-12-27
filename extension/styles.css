@@ -1,301 +1,74 @@
-/* Bottone circolare per le thumbnail (Video, Shorts, Playlist).
-   Stile YT-native: stesso background dei bottoni/chip di YouTube
-   (theme-aware via --yt-spec-*), bordo viola; in hover glow viola ai bordi. */
-.resumari-thumb-btn {
-    all: unset !important;
-    position: absolute !important;
-    top: 8px !important;
-    right: 8px !important;
-    width: 32px !important;
-    height: 32px !important;
-    border-radius: 50% !important;
-    background-color: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1)) !important;
-    border: 1px solid rgba(168, 85, 247, 0.7) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    /* Z-index 2147483647 garantisce che resti SEMPRE sopra a ytd-inline-preview-player e overlay vari */
-    z-index: 2147483647 !important;
-    /* Nascosto di default con transizione fluida (compare su hover o con preview attiva) */
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-    transform: scale(0.85) !important;
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease, visibility 0.22s !important;
-    box-sizing: border-box !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
+/* Bottoni Resumari su YouTube: viola pieno come le azioni principali della web app,
+   altezza e forma dei bottoni nativi accanto. */
+.resumari-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+  background: #9333ea;
+  font: 600 14px/1 Inter, Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
+}
+.resumari-btn:hover { background: #7e22ce; }
+.resumari-btn:active { transform: scale(0.96); }
+.resumari-btn:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+
+.resumari-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
-/* Visibilità del bottone.
-   - Hover (renderer/thumbnail): comportamento standard, compare al passaggio.
-   - Preview attiva (`ytd-thumbnail:has(ytd-inline-preview-player)`, SENZA
-     :hover): quando parte l'anteprima video il bottone resta visibile e
-     cliccabile anche se l'hover sfarfalla o il player cattura il puntatore.
-     Il player viene smontato al mouseleave, quindi la regola smette di
-     applicarsi da sola. */
-ytd-thumbnail:has(ytd-inline-preview-player) .resumari-thumb-btn,
-ytd-rich-item-renderer:hover .resumari-thumb-btn,
-ytd-video-renderer:hover .resumari-thumb-btn,
-ytd-compact-video-renderer:hover .resumari-thumb-btn,
-ytd-grid-video-renderer:hover .resumari-thumb-btn,
-ytd-reel-item-renderer:hover .resumari-thumb-btn,
-ytd-rich-grid-slim-media:hover .resumari-thumb-btn,
-yt-shorts-lockup-view-model:hover .resumari-thumb-btn,
-ytd-playlist-video-renderer:hover .resumari-thumb-btn,
-ytd-playlist-panel-video-renderer:hover .resumari-thumb-btn,
-ytd-thumbnail:hover .resumari-thumb-btn,
-#thumbnail:hover .resumari-thumb-btn,
-/* Compat: vecchie iniezioni dentro l'anchor + nuove nell'host stabile */
-a:hover > .resumari-thumb-btn,
-ytd-thumbnail:hover:has(video) .resumari-thumb-btn,
-.resumari-thumb-btn:hover,
-.resumari-thumb-btn:focus-visible {
-    opacity: 1 !important;
-    visibility: visible !important;
-    pointer-events: auto !important;
-    transform: scale(1) !important;
+/* Sotto al video e nella testata del canale */
+.resumari-watch,
+.resumari-channel {
+  padding: 0 16px;
+  border-radius: 999px;
+}
+.resumari-watch { margin: 0 8px; }
+
+/* Colonna delle azioni degli Shorts: cerchio con etichetta sotto, come i nativi */
+.resumari-shorts {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 30px;
+  border-radius: 50%;
+}
+.resumari-shorts svg { width: 22px; height: 22px; }
+.resumari-shorts span {
+  position: absolute;
+  top: 54px;
+  color: var(--yt-sys-color-baseline--text-primary, #0f0f0f);
+  font-size: 12px;
+  font-weight: 400;
 }
 
-.resumari-thumb-btn:hover {
-    transform: scale(1.12) !important;
-    border-color: #c084fc !important;
-    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.7), 0 0 14px 3px rgba(168, 85, 247, 0.5), 0 0 28px 7px rgba(147, 51, 234, 0.28) !important;
+/* Finestra stretta (per esempio con il pannello aperto): la colonna sta sopra al video. */
+reel-action-bar-view-model:has([class*="WithLabelIsOverlay"]) .resumari-shorts span { color: #fff; }
+
+/* Miniature: in alto a sinistra, perché a destra YouTube mostra i suoi comandi */
+.resumari-thumb {
+  position: absolute;
+  z-index: 10;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  opacity: 0;
 }
-
-.resumari-thumb-btn:active {
-    transform: scale(0.95) !important;
-}
-
-.resumari-thumb-icon {
-    width: 18px !important;
-    height: 18px !important;
-    pointer-events: none !important;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) !important;
-    display: block !important;
-}
-
-/* Playlist (pagina /playlist e pannello laterale del watch): le miniature
-   sono molto più piccole (~100-160px), quindi il bottone standard da 32px
-   le coprirebbe quasi per intero. Versione ridotta ancorata alla miniatura. */
-ytd-playlist-video-renderer .resumari-thumb-btn,
-ytd-playlist-panel-video-renderer .resumari-thumb-btn {
-    top: 4px !important;
-    right: 4px !important;
-    width: 26px !important;
-    height: 26px !important;
-}
-
-ytd-playlist-video-renderer .resumari-thumb-icon,
-ytd-playlist-panel-video-renderer .resumari-thumb-icon {
-    width: 15px !important;
-    height: 15px !important;
-}
-
-/* Bottone "Trascrivi" sotto al video (tra Like e Condividi).
-   Stile YT-native: stesso background/radius/font dei bottoni di YouTube,
-   bordo viola; in hover glow viola ai bordi. */
-.resumari-watch-btn {
-    all: unset !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    height: 36px !important;
-    padding: 0 16px !important;
-    border-radius: 18px !important;
-    background-color: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1)) !important;
-    border: 1px solid rgba(168, 85, 247, 0.7) !important;
-    color: var(--yt-spec-text-primary, #f1f1f1) !important;
-    font-family: "Roboto", "Segoe UI", Arial, sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.2px !important;
-    cursor: pointer !important;
-    box-sizing: border-box !important;
-    margin: 0 0 0 8px !important;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, background-image 0.2s ease !important;
-    flex-shrink: 0 !important;
-    user-select: none !important;
-    white-space: nowrap !important;
-}
-
-.resumari-watch-btn:hover {
-    border-color: #c084fc !important;
-    background-image: linear-gradient(rgba(168, 85, 247, 0.16), rgba(168, 85, 247, 0.16)) !important;
-    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.7), 0 0 14px 3px rgba(168, 85, 247, 0.45), 0 0 28px 7px rgba(147, 51, 234, 0.22) !important;
-}
-
-.resumari-watch-btn:active {
-    transform: scale(0.97) !important;
-}
-
-.resumari-watch-icon {
-    width: 17px !important;
-    height: 17px !important;
-    pointer-events: none !important;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) !important;
-    display: block !important;
-}
-
-/* Bottone "Trascrivi canale" — testata della pagina canale, accanto a "Iscriviti".
-   Stesso blocco di .resumari-watch-btn (chip scuro, bordo viola, glow viola in
-   hover): tutti e tre i pulsanti Resumari hanno lo stesso aspetto in ogni tema. */
-.resumari-channel-btn {
-    all: unset !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    height: 36px !important;
-    padding: 0 16px !important;
-    border-radius: 18px !important;
-    background-color: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1)) !important;
-    border: 1px solid rgba(168, 85, 247, 0.7) !important;
-    color: var(--yt-spec-text-primary, #f1f1f1) !important;
-    font-family: "Roboto", "Segoe UI", Arial, sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.2px !important;
-    cursor: pointer !important;
-    box-sizing: border-box !important;
-    margin: 0 0 0 8px !important;
-    transition: box-shadow 0.2s ease, border-color 0.2s ease, background-image 0.2s ease !important;
-    flex-shrink: 0 !important;
-    user-select: none !important;
-    white-space: nowrap !important;
-}
-
-.resumari-channel-btn:hover {
-    border-color: #c084fc !important;
-    background-image: linear-gradient(rgba(168, 85, 247, 0.16), rgba(168, 85, 247, 0.16)) !important;
-    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.7), 0 0 14px 3px rgba(168, 85, 247, 0.45), 0 0 28px 7px rgba(147, 51, 234, 0.22) !important;
-}
-
-.resumari-channel-btn:active {
-    transform: scale(0.97) !important;
-}
-
-/* Icona: identica a quella del bottone watch (stessa immagine, stesso taglio). */
-.resumari-channel-icon {
-    width: 17px !important;
-    height: 17px !important;
-    pointer-events: none !important;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) !important;
-    display: block !important;
-}
-
-/* Overlay barra di caricamento con progresso (feedback di avvio trascrizione).
-   Stili completamente autonomi: la pagina YouTube non deve influenzarli. */
-.resumari-progress-overlay {
-    position: fixed !important;
-    top: 16px !important;
-    right: 16px !important;
-    width: 320px !important;
-    max-width: calc(100vw - 32px) !important;
-    background: rgba(24, 16, 40, 0.92) !important;
-    backdrop-filter: blur(12px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
-    border: 1px solid rgba(168, 85, 247, 0.45) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 8px 28px 0 rgba(147, 51, 234, 0.45), 0 0 12px 2px rgba(168, 85, 247, 0.25) !important;
-    padding: 14px 14px 12px 14px !important;
-    z-index: 2147483647 !important;
-    font-family: "Roboto", "Segoe UI", Arial, sans-serif !important;
-    color: #ffffff !important;
-    box-sizing: border-box !important;
-    animation: resumari-progress-enter 0.25s ease-out !important;
-}
-
-.resumari-progress-header {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 10px !important;
-    margin-bottom: 10px !important;
-}
-
-/* Logo dell'overlay: ora è uno <svg> inline (non più una <img> con URL
-   chrome-extension://, che YouTube bloccava con "Unsafe attempt to load URL").
-   Le regole valgono sia per img che per svg, ma object-fit non esiste per
-   svg: si usa border-radius + aspect-ratio per tenere il ritorno arrotondato. */
-.resumari-progress-logo {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 8px !important;
-    overflow: hidden !important;
-    flex-shrink: 0 !important;
-}
-
-.resumari-progress-texts {
-    flex: 1 !important;
-    min-width: 0 !important;
-}
-
-.resumari-progress-title {
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    line-height: 1.3 !important;
-    color: #ffffff !important;
-}
-
-.resumari-progress-subtitle {
-    font-size: 11.5px !important;
-    font-weight: 400 !important;
-    line-height: 1.4 !important;
-    color: rgba(255, 255, 255, 0.72) !important;
-    margin-top: 2px !important;
-}
-
-.resumari-progress-close {
-    all: unset !important;
-    cursor: pointer !important;
-    font-size: 12px !important;
-    line-height: 1 !important;
-    color: rgba(255, 255, 255, 0.6) !important;
-    padding: 4px !important;
-    border-radius: 6px !important;
-    flex-shrink: 0 !important;
-}
-
-.resumari-progress-close:hover {
-    color: #ffffff !important;
-    background: rgba(255, 255, 255, 0.12) !important;
-}
-
-.resumari-progress-track {
-    height: 8px !important;
-    border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.14) !important;
-    overflow: hidden !important;
-    margin-bottom: 8px !important;
-}
-
-.resumari-progress-fill {
-    height: 100% !important;
-    width: 33% !important;
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, #9333ea, #ef4444) !important;
-    animation: resumari-progress-slide 1.2s ease-in-out infinite !important;
-}
-
-.resumari-progress-footer {
-    font-size: 10.5px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.3px !important;
-    text-transform: uppercase !important;
-    color: rgba(216, 180, 254, 0.9) !important;
-}
-
-@keyframes resumari-progress-slide {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(300%); }
-}
-
-@keyframes resumari-progress-enter {
-    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-
+[data-resumari]:hover > .resumari-thumb,
+.resumari-thumb:focus-visible { opacity: 1; }
+@media (hover: none) { .resumari-thumb { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .resumari-btn { transition: none; } }

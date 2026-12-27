@@ -11,7 +11,7 @@ aggiungi lì un rilascio quando una modifica è visibile agli utenti.
 
 - **Trascrizione istantanea** di video YouTube (con rilevamento automatico della lingua)
 - **Riassunti e chat** con i video tramite AI (Groq con API key configurata in `.env.local`)
-- **Estensione Chrome** — bottone "Trascrivi" su YouTube, side panel, pulsanti sulle thumbnail
+- **Estensione Chrome** — bottoni "Trascrivi" su video, Shorts, miniature e canali; trascrizione, chat e libreria nel pannello laterale
 - **Server MCP** — integra Resumari in Claude, Codex e altri client MCP (vedi `/mcp`)
 - **API pubblica** con chiavi API (`/api/v1/transcript`, anche in modalità bulk/SSE)
 - **11 strumenti gratuiti**: calcolatore guadagni, timer per script, show notes, convertitore e
@@ -93,7 +93,15 @@ npm run build            # build di produzione (Next.js)
 npm run lint             # ESLint
 npm run test             # suite di test (Vitest)
 npm run test:coverage    # test con coverage
+npm run build:extension  # rigenera extension/panel.js e panel.css da src/extension
 ```
+
+## Estensione Chrome
+
+La cartella `extension/` è già pronta: in `chrome://extensions` attiva la modalità sviluppatore e scegli
+**Carica estensione non pacchettizzata**. Il pannello usa la sessione di `resumari.vercel.app`.
+Dopo una modifica a `src/extension` (o al codice condiviso che importa) esegui `npm run build:extension`,
+poi ricarica l'estensione: un test segnala se il pannello generato non è aggiornato.
 
 ## Deploy su Vercel
 

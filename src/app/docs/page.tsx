@@ -409,21 +409,34 @@ export default function DocsPage() {
 
           {/* ---------------------------------------------------------- */}
           <Section id="estensione" title="Estensione Chrome">
-            <P>L’estensione aggiunge Resumari direttamente dentro YouTube:</P>
+            <P>
+              L’estensione porta Resumari dentro YouTube: trascrizione, chat e libreria si aprono in un
+              pannello laterale, accanto al video. Il pannello si apre dai bottoni nella pagina o
+              dall’icona di Resumari nella barra di Chrome.
+            </P>
             <List>
               <li>
-                sotto ogni video, un bottone <strong className="font-medium">Trascrivi</strong> che apre il
-                video nella chat di Resumari con la trascrizione già avviata;
+                sotto ogni video e accanto agli Shorts, il bottone{" "}
+                <strong className="font-medium">Trascrivi</strong> avvia la trascrizione nel pannello;
               </li>
-              <li>sulle miniature di home, ricerca e video correlati, lo stesso bottone in piccolo;</li>
               <li>
-                sull’intestazione di un canale, un bottone che trascrive gli ultimi 10 video del canale.
+                sulle miniature di home, ricerca, canali e video correlati, lo stesso bottone in piccolo
+                compare al passaggio del mouse;
+              </li>
+              <li>
+                sull’intestazione di un canale, <strong className="font-medium">Trascrivi canale</strong>{" "}
+                apre la web app e trascrive gli ultimi 10 video.
               </li>
             </List>
             <P>
-              Resumari si apre in una nuova scheda, dove resti collegato con il tuo account.
-              L’estensione non invia dati per conto suo: passa a Resumari solo il link del video o
-              del canale.
+              Nel pannello la trascrizione segue il video, e un clic su un minutaggio sposta il video a
+              quel punto. I video già in libreria si riaprono senza consumare crediti, e le conversazioni
+              si ritrovano anche nella web app.
+            </P>
+            <P>
+              Il pannello usa l’account con cui hai fatto l’accesso su Resumari: per entrare o uscire si
+              passa dal sito. A Resumari arrivano il link del video che scegli di trascrivere e le domande
+              che scrivi in chat.
             </P>
             <Note>
               L’estensione non è ancora pubblicata sul Chrome Web Store. Quando sarà disponibile,

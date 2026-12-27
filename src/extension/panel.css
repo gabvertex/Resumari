@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+@source "./*.tsx";
+@source "../components/chat/markdown.tsx";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: Inter, sans-serif;
+}
+
+/* Lo stesso Inter della web app, incluso perché il pannello non carichi nulla da fuori. */
+@font-face {
+  font-family: Inter;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+a, button { cursor: pointer; }
+* { scrollbar-width: thin; scrollbar-color: #d1d5db transparent; }
+.dark * { scrollbar-color: #3f3f46 transparent; }
+.scrollbar-none { scrollbar-width: none; }
