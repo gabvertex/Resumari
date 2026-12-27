@@ -89,6 +89,18 @@ describe('POST /api/mcp (auth)', () => {
     expect(JSON.parse(body.result.content[0].text).error).toBe('Job non trovato')
   })
 
+  it('aspetta il job in corso e risponde con la trascrizione', async () => {
+    apiAuthMocks.authenticateApiRequest.mockResolvedValue(authed())
+    const job = { job_id: 'job1', user_id: 'u1', status: 'processing' }
+    jobsMocks.getJobAsync.mockResolvedValueOnce(job).mockResolvedValue({
+      ...job,
+      status: 'completed',
+      result: { title: 'T', channel: 'C', language: 'it', text: 'testo', transcript: [] },
+    })
+    const res = await mcpPOST(mcpRequest(rpcBody('tools/call', { name: 'youtube.get_transcript_job', arguments: { job_id: 'job1' } })))
+    expect(JSON.parse((await res.json()).result.content[0].text).status).toBe('completed')
+  })
+
   it('reporta i crediti realmente addebitati sul job', async () => {
     apiAuthMocks.authenticateApiRequest.mockResolvedValue(authed())
     jobsMocks.getJobAsync.mockResolvedValue({

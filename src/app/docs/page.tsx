@@ -599,7 +599,7 @@ export default function DocsPage() {
                 <A href="/settings#agentcloud">Impostazioni</A>, sezione AgentCloud. Da quel momento
                 “Passa a un agente”, sotto ogni risposta della chat, invia quel testo all’agente che
                 scegli. Per far trascrivere video agli agenti, collega invece Resumari dalla pagina
-                Connetti app di AgentCloud. Ogni servizio usa i propri crediti.
+                Connessioni di AgentCloud. Ogni servizio usa i propri crediti.
               </li>
               <li>
                 <strong className="font-medium">Collegare YouTube</strong>: in{" "}

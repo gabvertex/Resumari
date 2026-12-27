@@ -121,7 +121,8 @@ export type AgentCloudResult<T> = { ok: true; data: T } | { ok: false; status: n
 async function call<T>(path: string, key: string, init: RequestInit): Promise<AgentCloudResult<T>> {
   const res = await fetch(`${AGENTCLOUD_URL}${path}`, {
     ...init,
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    // `Accept-Language`: i motivi di un rifiuto (piano, crediti) arrivano in italiano.
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': 'it', Authorization: `Bearer ${key}` },
   }).catch(() => null)
   const data = await res?.json().catch(() => null)
   if (res?.ok && data) return { ok: true, data }

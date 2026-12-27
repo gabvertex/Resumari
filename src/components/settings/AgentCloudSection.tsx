@@ -143,7 +143,7 @@ export default function AgentCloudSection() {
                 <p className="text-xs text-gray-500 dark:text-zinc-400">
                   {status.granted
                     ? "I tuoi agenti possono trascrivere video con i crediti di Resumari"
-                    : "Si collega da AgentCloud, nella pagina Connetti app"}
+                    : "Si collega da AgentCloud, nella pagina Connessioni"}
                 </p>
               </div>
               {status.granted ? (

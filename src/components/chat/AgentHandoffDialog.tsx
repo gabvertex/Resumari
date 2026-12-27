@@ -16,7 +16,7 @@ async function api(path: string, init: RequestInit = {}) {
 }
 
 const FIELD =
-  "mt-1.5 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-sm text-gray-900 dark:text-zinc-100 outline-none focus:border-purple-400 disabled:opacity-60";
+  "mt-1.5 w-full rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-sm font-normal text-gray-900 dark:text-zinc-100 outline-none focus:border-purple-400 disabled:opacity-60";
 const PRIMARY =
   "flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-sm hover:bg-purple-700 transition-all disabled:opacity-50";
 
@@ -45,8 +45,11 @@ export default function AgentHandoffDialog({
     api("/agents")
       .then(({ ok, data }) => {
         if (ok) {
-          setAgents(data.agents);
-          setSlug((data.agents.find((a: Agent) => a.slug === "copywriter") ?? data.agents[0])?.slug ?? "");
+          const list: Agent[] = data.agents;
+          const copywriter = list.find((a) => a.slug === "copywriter");
+          // L'elenco arriva con gli agenti attivi per primi: se il Copywriter non lo è, vale il primo attivo.
+          setSlug((list[0]?.owned && !copywriter?.owned ? list[0] : copywriter ?? list[0])?.slug ?? "");
+          setAgents(list);
         } else {
           setConnected(data.connected !== false);
           setError(data.connected === false ? null : data.message || "AgentCloud non ha risposto. Riprova tra poco.");
@@ -136,12 +139,16 @@ export default function AgentHandoffDialog({
               <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200">
                 Agente
                 <select value={slug} onChange={(e) => setSlug(e.target.value)} disabled={busy} className={FIELD}>
-                  {agents.map((a) => (
-                    <option key={a.slug} value={a.slug}>
-                      {a.name}
-                      {a.owned ? "" : " (prova gratuita)"}
-                    </option>
-                  ))}
+                  {[true, false].map((owned) => {
+                    const group = agents.filter((a) => a.owned === owned);
+                    return group.length > 0 && (
+                      <optgroup key={String(owned)} label={owned ? "I tuoi agenti" : "Altri agenti"}>
+                        {group.map((a) => (
+                          <option key={a.slug} value={a.slug}>{a.name}</option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
                 </select>
               </label>
               <label className="block text-sm font-bold text-gray-700 dark:text-zinc-200">

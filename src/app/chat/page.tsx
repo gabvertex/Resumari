@@ -2118,7 +2118,7 @@ function ChatContent() {
                                     <button
                                       onClick={() => setHandoffText(msg.text)}
                                       disabled={isTyping}
-                                      className="ml-1 inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-xs hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200 transition-all disabled:opacity-40"
+                                      className="ml-1 inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-xs whitespace-nowrap hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200 transition-all disabled:opacity-40"
                                     >
                                       <Bot size={13} />
                                       Passa a un agente
