@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { MessageSquare, Send, CheckCircle, Loader2 } from 'lucide-react';
 import Breadcrumb from '../../components/Breadcrumb';
+import { notifySupport } from '@/lib/email';
 
 const Navbar = dynamic(() => import('../../components/Navbar'), { ssr: false });
 const Footer = dynamic(() => import('../../components/Footer'), { ssr: false });
@@ -28,6 +29,11 @@ export default function SupportPage() {
       });
       if (res.ok) {
         setStato('success');
+        void notifySupport(`Nuovo feedback${form.nome ? ` da ${form.nome}` : ''}`, {
+          nome: form.nome || 'Anonimo',
+          ...(form.email && { email: form.email }),
+          messaggio: form.feedback,
+        });
         setForm({ nome: '', email: '', feedback: '' });
       } else {
         setStato('error');

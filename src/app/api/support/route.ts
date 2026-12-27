@@ -1,6 +1,5 @@
-import { after, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { getServiceClient, TABLES } from '@/lib/supabase';
-import { notifySupport } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -27,7 +26,7 @@ export async function POST(request: Request) {
     }
 
     const client = getServiceClient();
-    await client
+    const { error } = await client
       .from(TABLES.MESSAGES)
       .insert({
         nome: nomePulito || 'Anonimo',
@@ -35,14 +34,7 @@ export async function POST(request: Request) {
         messaggio: String(messaggio).trim(),
         created_at: new Date().toISOString(),
       });
-
-    after(() =>
-      notifySupport(`Nuovo feedback${nomePulito ? ` da ${nomePulito}` : ''}`, {
-        nome: nomePulito || 'Anonimo',
-        ...(emailPulita && { email: emailPulita }),
-        messaggio: String(messaggio).trim(),
-      }).catch((err) => console.error('Avviso di supporto non inviato:', err)),
-    );
+    if (error) throw error;
 
     return NextResponse.json({ success: true });
   } catch (error) {

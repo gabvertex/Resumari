@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { notifySupport } from "@/lib/email";
 
 const input =
   "w-full px-5 py-3 rounded-xl border border-gray-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-gray-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 dark:focus:ring-purple-900/40 outline-none transition-all";
@@ -32,6 +33,12 @@ export default function WithdrawalForm() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message);
       setReceipt(data.ricevuta);
+      void notifySupport(`RECESSO da gestire: ${form.account}`, {
+        email: form.email || form.account,
+        da_fare:
+          "Rispondi a questa email con la ricevuta. Entro 14 giorni, su Stripe: controlla che l'acquisto sia di quell'account e recente, rimborsa e chiudi l'abbonamento.",
+        ricevuta: data.ricevuta,
+      });
     } catch (err) {
       setError((err instanceof Error && err.message) || "Errore di rete. Riprova.");
       setStep("confirm");

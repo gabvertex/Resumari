@@ -32,7 +32,6 @@ incorporate al momento della build):
 | `STRIPE_SECRET_KEY` | chiave **live** (sk_live_...) |
 | `STRIPE_WEBHOOK_SECRET` | whsec_ dell'endpoint webhook di produzione |
 | `RESEND_API_KEY` | chiave Resend |
-| `SUPPORT_EMAIL` | *(opzionale)* chi riceve supporto e richieste di recesso, tramite FormSubmit — default `gabriele.forestieri0912@gmail.com`. Al primo invio arriva un'email con il link di attivazione: finché non si clicca, gli avvisi non partono |
 
 ## 3. Dopo il deploy
 
@@ -52,6 +51,8 @@ incorporate al momento della build):
      la verifica di Google (link a privacy policy e termini, video dimostrativo dell'uso dello scope).
   Non servono nuove variabili: usa `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`. Senza, la sezione
   mostra che il collegamento non è attivo.
+- **FormSubmit**: manda gli avvisi di supporto e recesso all'indirizzo in `src/lib/email.ts`. Al primo invio
+  arriva un'email con il link di attivazione: finché non si clicca, le richieste restano solo nella tabella `messages`.
 - **Resend**: verifica il dominio `resumari.vercel.app` (record DNS SPF/DKIM) così le email da
   `noreply@resumari.com` non finiscono in spam.
 - **Supabase**: applica **tutte** le migration in `supabase/migrations/`, nell'ordine:
