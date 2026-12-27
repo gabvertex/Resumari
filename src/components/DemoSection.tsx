@@ -9,6 +9,7 @@ import { AUTH_STATE_EVENT_NAME, type AuthStateDetail } from "@/lib/auth-sync";
 import { extractYouTubeVideoId } from "@/lib/youtube-ids";
 import { alignTimestampsInMarkdown, type TimedSegment } from "@/lib/timestamps";
 import { readSseStream } from "@/lib/sse";
+import { FREE_VIDEOS, PLAN_LIMITS } from "@/lib/plans";
 import { escapeHtml, renderDemoHtml } from "@/lib/demo-html";
 import {
   Send,
@@ -923,11 +924,8 @@ export default function DemoSection() {
               Inizia a Usare Resumari
             </span>
           </Link>
-          <p className="mt-4 text-gray-400 font-bold text-xs tracking-tight">
-            Accesso istantaneo
-          </p>
-          <p className="mt-2 text-gray-500 font-bold text-xs tracking-tight">
-            10 messaggi gratuiti nella chat
+          <p className="mt-4 text-gray-500 dark:text-gray-400 font-medium text-sm">
+            Con l&apos;account gratuito hai {PLAN_LIMITS.free} crediti: circa {FREE_VIDEOS} video riassunti.
           </p>
         </motion.div>
       </div>
@@ -960,8 +958,8 @@ export default function DemoSection() {
                 Limite di prova raggiunto
               </h3>
               <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">
-                Hai utilizzato tutti i {DEMO_MESSAGE_LIMIT} messaggi gratuiti.
-                Registrati per continuare a usare Resumari senza limiti.
+                Hai utilizzato tutti i {DEMO_MESSAGE_LIMIT} messaggi della demo.
+                Registrati gratis: hai {PLAN_LIMITS.free} crediti, circa {FREE_VIDEOS} video riassunti.
               </p>
               <div className="space-y-3">
                 <Link

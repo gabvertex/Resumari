@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Check, Star, Zap, Sparkles, Building2, Gem, LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ToastProvider";
-import { ANNUAL_DISCOUNT, PLAN_LIMITS, PLAN_PRICES } from "@/lib/plans";
+import { ANNUAL_DISCOUNT, CREDIT_COSTS, CREDITS_PER_SUMMARY, PLAN_LIMITS, PLAN_PRICES } from "@/lib/plans";
 const getToken = (): string | null => {
   return typeof window !== "undefined" ? localStorage.getItem("token") : null;
 };
@@ -190,11 +190,16 @@ export default function Pricing() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto font-medium mb-10"
+          className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto font-medium mb-4"
         >
           Tutte le funzioni in ogni piano: scegli solo quanti crediti ti servono
           ogni mese.
         </motion.p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 max-w-2xl mx-auto font-medium mb-10">
+          Una trascrizione costa {CREDIT_COSTS.transcription} credito, ogni risposta in chat{" "}
+          {CREDIT_COSTS.chat}: riassumere un video ne costa {CREDITS_PER_SUMMARY}. Via API e MCP una
+          trascrizione ne costa {CREDIT_COSTS.transcriptionApi}.
+        </p>
 
         <div className="flex items-center justify-center gap-4 mb-12">
           <span className={`text-sm font-bold transition-colors ${billingCycle === "monthly" ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-zinc-500"}`}>

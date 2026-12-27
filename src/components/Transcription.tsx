@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Search, Sparkles, Users } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { SVGProps } from "react";
 
 const Youtube = ({
@@ -29,6 +29,7 @@ const Youtube = ({
 );
 
 import { extractYouTubeVideoId as getYouTubeVideoId } from "@/lib/youtube-ids";
+import { CREDIT_COSTS, PLAN_LIMITS } from "@/lib/plans";
 
 function isYouTubeChannel(url: string): boolean {
   return (
@@ -195,15 +196,10 @@ export default function TranscriptionSection() {
               </button>
             </form>
 
-            <div className="mt-8 flex items-center justify-center gap-6 opacity-40">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-300">
-                <Sparkles size={12} /> No Account Req.
-              </div>
-              <div className="w-1 h-1 rounded-full bg-gray-300 dark:bg-zinc-600" />
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-900 dark:text-gray-300">
-                <Sparkles size={12} /> IA Unlimited
-              </div>
-            </div>
+            <p className="mt-6 text-sm font-medium text-gray-500 dark:text-gray-400">
+              Serve un account gratuito, con {PLAN_LIMITS.free} crediti di prova. Ogni video trascritto costa{" "}
+              {CREDIT_COSTS.transcription} credito.
+            </p>
           </div>
         </motion.div>
 

@@ -1,4 +1,4 @@
-import { CREDIT_COSTS, PLAN_LIMITS, PLAN_PRICES } from "@/lib/plans";
+import { CREDIT_COSTS, FREE_VIDEOS, PLAN_LIMITS, PLAN_PRICES } from "@/lib/plans";
 
 /** Un paragrafo, un elenco numerato o una tabella. */
 export type GuideBlock = string | { steps: string[] } | { head: string[]; rows: string[][] };
@@ -18,7 +18,6 @@ export interface Guide {
   updated: string;
 }
 
-const FREE_VIDEOS = Math.floor(PLAN_LIMITS.free / (CREDIT_COSTS.transcription + CREDIT_COSTS.chat));
 const euro = (n: number) => n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
 const FREE_ANSWER = `Sì. La demo nella home funziona senza account. Registrandoti hai ${PLAN_LIMITS.free} crediti, cioè circa ${FREE_VIDEOS} video riassunti (un credito per la trascrizione, uno per la risposta). I piani a pagamento partono da ${euro(PLAN_PRICES.standard.monthly)} al mese.`;
 

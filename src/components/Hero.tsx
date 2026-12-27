@@ -149,8 +149,8 @@ export default function Hero() {
           variants={itemVariants}
           className="mt-8 text-xl md:text-2xl text-gray-900 dark:text-gray-100 max-w-3xl leading-relaxed font-bold tracking-tight"
         >
-          Resumari riassume e trascrive <u>video YouTube</u> e <u>PDF</u> con l&apos;AI. Incolla il
-          link: ricevi i <u>concetti chiave</u> in italiano, con il <u>minuto esatto</u> in cui se ne parla.
+          Per <u>chi studia dai video</u>. Incolla il link di una lezione su YouTube: Resumari la trascrive e ti
+          dà i <u>concetti chiave</u> in italiano, con il <u>minuto esatto</u> in cui se ne parla. Funziona anche con i <u>PDF</u>.
         </motion.p>
 
         {/* CTA Buttons */}

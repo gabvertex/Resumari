@@ -27,6 +27,12 @@ export const CREDIT_COSTS = {
   chat: 1, // /api/ai/chat
 } as const
 
+/** Riassumere un video costa una trascrizione più una risposta in chat. */
+export const CREDITS_PER_SUMMARY = CREDIT_COSTS.transcription + CREDIT_COSTS.chat;
+
+/** Video riassumibili con i crediti di prova. */
+export const FREE_VIDEOS = Math.floor(PLAN_LIMITS.free / CREDITS_PER_SUMMARY);
+
 // Nomi mostrati nell'account e nelle email.
 export const PLAN_NAMES: Record<string, string> = {
   free: 'Starter',
