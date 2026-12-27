@@ -89,6 +89,7 @@ describe('GET /api/health', () => {
     expect(body.env_JWT_SECRET).toBe('set')
     expect(body.supabase_key_role).toBe('service_role')
     expect(body.db_api_keys).toBe('ok')
+    expect(body.db_messages).toBe('ok')
     vi.unstubAllEnvs()
   })
 

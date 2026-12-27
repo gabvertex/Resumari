@@ -7,7 +7,7 @@ import { toolsExtra } from "@/lib/tools-extra";
 /** Solo pagine pubbliche: quelle private hanno `noindex` in next.config.ts. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
-    "", "/features", "/tools", "/guide", "/docs", "/mcp", "/changelog", "/support", "/privacy", "/terms",
+    "", "/features", "/tools", "/guide", "/docs", "/mcp", "/changelog", "/support", "/privacy", "/terms", "/recesso",
     ...featureDetails.map((f) => `/features/${f.slug}`),
     ...Object.keys(toolsExtra).map((slug) => `/tools/${slug}`),
   ];

@@ -63,6 +63,10 @@ export default function PrivacyPolicy() {
                 credito sui nostri server.
               </li>
               <li>
+                <strong>Richieste di supporto e di recesso:</strong> nome, email e contenuto del
+                messaggio, per risponderti e per dimostrare di aver ricevuto la richiesta.
+              </li>
+              <li>
                 <strong>Dati tecnici:</strong> indirizzo IP, tipo di browser,
                 sistema operativo e pagine visitate, raccolti automaticamente
                 per migliorare il servizio.

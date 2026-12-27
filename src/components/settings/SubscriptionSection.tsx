@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Subscription = { active: boolean; cancelAtPeriodEnd?: boolean; periodEnd?: number | null };
@@ -82,6 +83,13 @@ export default function SubscriptionSection({ locale }: { locale: string }) {
               {it ? "Disdici abbonamento" : "Cancel subscription"}
             </button>
           )}
+          <p className="text-xs text-gray-500 dark:text-zinc-400">
+            {it ? "Hai acquistato da meno di 14 giorni? Puoi " : "Bought less than 14 days ago? You can "}
+            <Link href="/recesso" className="font-bold text-purple-600 dark:text-purple-400 underline">
+              {it ? "recedere dal contratto qui" : "withdraw from the contract here"}
+            </Link>
+            {it ? " e avere il rimborso." : " and get a refund."}
+          </p>
         </>
       )}
     </div>

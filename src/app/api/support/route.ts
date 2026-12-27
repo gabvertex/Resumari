@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServiceClient, TABLES } from '@/lib/supabase';
-import { Resend } from 'resend';
-
-const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+import { sendEmail, SUPPORT_EMAIL } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -39,18 +37,11 @@ export async function POST(request: Request) {
       });
 
     try {
-      if (!resend) throw new Error('Resend not configured');
-      await resend.emails.send({
-        from: 'Resumari <noreply@resumari.com>',
-        to: process.env.SUPPORT_EMAIL || 'gabriele.forestieri0912@gmail.com',
+      await sendEmail({
+        to: SUPPORT_EMAIL,
         subject: `Nuovo feedback${nomePulito ? ` da ${nomePulito}` : ''}`,
-        html: `
-          <h2>Nuovo feedback</h2>
-          <p><strong>Nome:</strong> ${nomePulito || 'Anonimo'}</p>
-          <p><strong>Email:</strong> ${emailPulita || 'non fornita'}</p>
-          <p><strong>Feedback:</strong></p>
-          <p>${String(messaggio).trim()}</p>
-        `,
+        text: `Nome: ${nomePulito || 'Anonimo'}\nEmail: ${emailPulita || 'non fornita'}\n\n${String(messaggio).trim()}`,
+        ...(emailPulita && { replyTo: emailPulita }),
       });
     } catch (emailError) {
       console.error('Email send error:', emailError);

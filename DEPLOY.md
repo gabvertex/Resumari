@@ -32,6 +32,7 @@ incorporate al momento della build):
 | `STRIPE_SECRET_KEY` | chiave **live** (sk_live_...) |
 | `STRIPE_WEBHOOK_SECRET` | whsec_ dell'endpoint webhook di produzione |
 | `RESEND_API_KEY` | chiave Resend |
+| `EMAIL_FROM` | mittente delle email, su un dominio verificato in Resend: senza, ricevute di recesso e avvisi del supporto non partono |
 | `SUPPORT_EMAIL` | *(opzionale)* chi riceve i messaggi della pagina Supporto — default `gabriele.forestieri0912@gmail.com` |
 
 ## 3. Dopo il deploy

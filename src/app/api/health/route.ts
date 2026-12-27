@@ -58,6 +58,9 @@ export async function GET() {
     'SUPABASE_SERVICE_ROLE_KEY',
     'JWT_SECRET',
     'NEXTAUTH_SECRET',
+    // Senza, ricevute di recesso e avvisi non partono.
+    'RESEND_API_KEY',
+    'EMAIL_FROM',
   ];
 
   // Verifica la presenza di ciascuna variabile d'ambiente
@@ -85,6 +88,8 @@ export async function GET() {
     checks.db_rate_limits = await tableStatus(TABLES.RATE_LIMITS);
     checks.db_mcp_jobs = await tableStatus(TABLES.MCP_JOBS);
     checks.db_youtube_channels = await tableStatus(TABLES.YOUTUBE_CHANNELS);
+    // Qui finiscono le richieste di recesso e i messaggi al supporto.
+    checks.db_messages = await tableStatus(TABLES.MESSAGES);
   }
 
   // Definisce quali variabili sono assolutamente necessarie per il funzionamento del sistema

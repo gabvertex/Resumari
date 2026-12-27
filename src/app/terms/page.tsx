@@ -110,19 +110,22 @@ export default function TermsOfService() {
             </p>
             <ul className="list-disc pl-6 space-y-2">
               <li>
-                <strong>Come fare:</strong> prima che scadano i 14 giorni scrivi a{" "}
+                <strong>Come fare:</strong> prima che scadano i 14 giorni compila il modulo{" "}
+                <Link href="/recesso" className="text-purple-600 font-semibold hover:underline">
+                  Recedere dal contratto qui
+                </Link>
+                , che trovi anche in fondo a ogni pagina e nelle Impostazioni. Bastano il tuo nome e
+                l&apos;email del tuo account. Dopo la conferma ti diamo una ricevuta con data e ora.
+              </li>
+              <li>
+                <strong>In alternativa</strong> puoi scrivere a{" "}
                 <a
                   href="mailto:gabriele.forestieri0912@gmail.com"
                   className="text-purple-600 font-semibold hover:underline"
                 >
                   gabriele.forestieri0912@gmail.com
                 </a>{" "}
-                o dalla pagina{" "}
-                <Link href="/support" className="text-purple-600 font-semibold hover:underline">
-                  Supporto
-                </Link>
-                . Indica il tuo nome, l&apos;email del tuo account, il piano acquistato e che vuoi
-                recedere dal contratto. Ti confermiamo via email di aver ricevuto la richiesta.
+                con gli stessi dati, dicendo che vuoi recedere.
               </li>
               <li>
                 <strong>Rimborso:</strong> ti restituiamo l&apos;intero importo pagato per
@@ -131,7 +134,7 @@ export default function TermsOfService() {
               </li>
               <li>
                 <strong>Differenza dalla disdetta:</strong> la disdetta dalle Impostazioni ferma i
-                rinnovi ma non dà diritto a un rimborso. Per il recesso devi scriverci, anche se
+                rinnovi ma non dà diritto a un rimborso. Per il recesso usa il modulo, anche se
                 hai già disdetto o eliminato l&apos;account.
               </li>
             </ul>

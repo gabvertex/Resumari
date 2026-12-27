@@ -186,6 +186,14 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link
+                href="/recesso"
+                className="transition-all hover:text-[#7b2ff7] hover:pl-1"
+              >
+                Recedere dal contratto qui
+              </Link>
+            </li>
+            <li>
               <CookiePreferencesButton className="font-medium text-gray-400 transition-all hover:text-[#7b2ff7] hover:pl-1" />
             </li>
           </ul>
