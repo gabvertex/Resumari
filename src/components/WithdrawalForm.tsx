@@ -10,14 +10,12 @@ const primary =
 const secondary =
   "flex-1 py-3 px-5 rounded-xl font-bold border border-gray-200 dark:border-zinc-700 text-gray-700 dark:text-zinc-300 disabled:opacity-50";
 
-type Receipt = { ricevuta: string; emailInviata: boolean };
-
 /** Recesso in due passaggi, come chiede la legge: dichiarazione, poi conferma. */
 export default function WithdrawalForm() {
   const [form, setForm] = useState({ nome: "", account: "", email: "" });
   const [step, setStep] = useState<"form" | "confirm" | "sending">("form");
   const [error, setError] = useState("");
-  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [receipt, setReceipt] = useState("");
 
   const change = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm({ ...form, [key]: e.target.value });
@@ -33,7 +31,7 @@ export default function WithdrawalForm() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message);
-      setReceipt(data);
+      setReceipt(data.ricevuta);
     } catch (err) {
       setError((err instanceof Error && err.message) || "Errore di rete. Riprova.");
       setStep("confirm");
@@ -45,15 +43,14 @@ export default function WithdrawalForm() {
       <div role="status" className="space-y-5">
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Recesso ricevuto</h2>
         <p>
-          {receipt.emailInviata
-            ? `Abbiamo mandato la ricevuta a ${form.email || form.account}. Puoi anche scaricarla qui.`
-            : "La richiesta è registrata, ma l'email con la ricevuta non è partita. Scaricala qui e conservala."}
+          La richiesta è registrata. Scarica la ricevuta e conservala: per il rimborso ti scriviamo a{" "}
+          <strong className="break-all">{form.email || form.account}</strong>.
         </p>
         <pre className="whitespace-pre-wrap break-words text-sm font-sans p-4 rounded-xl border border-gray-200 dark:border-zinc-700">
-          {receipt.ricevuta}
+          {receipt}
         </pre>
         <a
-          href={`data:text/plain;charset=utf-8,${encodeURIComponent(receipt.ricevuta)}`}
+          href={`data:text/plain;charset=utf-8,${encodeURIComponent(receipt)}`}
           download="ricevuta-recesso-resumari.txt"
           className={`${secondary} inline-block text-center`}
         >
@@ -69,7 +66,7 @@ export default function WithdrawalForm() {
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Controlla e conferma</h2>
         <p>
           Io, <strong>{form.nome}</strong>, recedo dal contratto relativo all&apos;abbonamento a Resumari
-          dell&apos;account <strong className="break-all">{form.account}</strong>. Mandate la ricevuta a{" "}
+          dell&apos;account <strong className="break-all">{form.account}</strong>. Per il rimborso scrivetemi a{" "}
           <strong className="break-all">{form.email || form.account}</strong>.
         </p>
         {error && <p role="alert" className="text-sm font-bold text-red-600 dark:text-red-400">{error}</p>}
@@ -103,7 +100,7 @@ export default function WithdrawalForm() {
       </div>
       <div>
         <label htmlFor="email" className={label}>
-          Email a cui mandare la ricevuta{" "}
+          Email a cui scriverti{" "}
           <span className="font-normal text-gray-500 dark:text-zinc-400">(solo se diversa)</span>
         </label>
         <input id="email" type="email" maxLength={200} value={form.email} onChange={change("email")} className={input} />

@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockClient, mockPostRequest } from './helpers'
 
-const { state, send, limit } = vi.hoisted(() => ({
+const { state, send, sent, limit } = vi.hoisted(() => ({
   state: { client: null as any },
   send: vi.fn(),
+  sent: [] as Promise<unknown>[],
   limit: vi.fn(),
 }))
 
-vi.mock('resend', () => ({ Resend: class { emails = { send } } }))
+// `after` funziona solo dentro una richiesta vera: qui parte subito e si può attendere.
+vi.mock('next/server', async (original) => ({
+  ...(await original<typeof import('next/server')>()),
+  after: (task: () => Promise<unknown>) => sent.push(task()),
+}))
 vi.mock('@/lib/rate-limit', () => ({ limitBy: limit, getClientIp: () => '1.2.3.4' }))
 vi.mock('@/lib/supabase', async (original) => ({
   ...(await original<typeof import('@/lib/supabase')>()),
@@ -19,46 +24,50 @@ import { POST as supportPOST } from '@/app/api/support/route'
 
 const valid = { nome: 'Ada Rossi', account: 'Ada@Example.com', email: '' }
 let db: ReturnType<typeof mockClient>
+const refused = async () => Response.json({ success: 'false', message: 'This form needs Activation' })
+const email = () => JSON.parse(send.mock.calls[0][1].body)
 const saved = () => db.builders.messages?.__calls.insert.map((c: any[]) => c[0]) ?? []
 
 beforeEach(() => {
-  vi.stubEnv('RESEND_API_KEY', 're_finta')
-  vi.stubEnv('EMAIL_FROM', 'Resumari <noreply@example.com>')
+  vi.stubGlobal('fetch', send)
+  sent.length = 0
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.mocked(console.error).mockClear()
-  send.mockReset().mockResolvedValue({ data: { id: 'x' }, error: null })
+  send.mockReset().mockImplementation(async () => Response.json({ success: 'true' }))
   limit.mockReset().mockResolvedValue({ success: true, remaining: 4 })
   db = mockClient({ messages: { error: null } })
   state.client = db.client
 })
 
 describe('recesso online', () => {
-  it('registra la dichiarazione e manda ricevuta al cliente e avviso a noi', async () => {
+  it('registra la dichiarazione, dà la ricevuta e ci avvisa', async () => {
     const response = await POST(mockPostRequest(valid))
     const data = await response.json()
     expect(response.status).toBe(200)
-    expect(data.emailInviata).toBe(true)
     // La ricevuta deve avere contenuto, data e ora.
     expect(data.ricevuta).toMatch(/Ricevuta il: \d{1,2} \S+ \d{4}.*\d{2}:\d{2}:\d{2}/)
     expect(data.ricevuta).toContain('Ada Rossi')
     expect(data.ricevuta).toContain('ada@example.com')
     expect(saved()[0]).toMatchObject({ nome: 'Ada Rossi', email: 'ada@example.com', messaggio: data.ricevuta })
-    expect(send).toHaveBeenCalledTimes(2)
-    expect(send.mock.calls[0][0]).toMatchObject({ to: 'ada@example.com', text: data.ricevuta })
-    expect(send.mock.calls[1][0].subject).toContain('RECESSO da gestire')
+    await Promise.all(sent)
+    expect(send).toHaveBeenCalledOnce()
+    expect(send.mock.calls[0][0]).toMatch(/^https:\/\/formsubmit\.co\/ajax\/.+@.+/)
+    expect(email()).toMatchObject({ _subject: 'RECESSO da gestire: ada@example.com', email: 'ada@example.com', ricevuta: data.ricevuta })
+    expect(console.error).not.toHaveBeenCalled()
   })
 
-  it('manda la ricevuta all\'indirizzo scelto, se diverso dall\'account', async () => {
+  it('fa rispondere all\'indirizzo scelto, se diverso dall\'account', async () => {
     await POST(mockPostRequest({ ...valid, email: 'altra@example.com' }))
-    expect(send.mock.calls[0][0].to).toBe('altra@example.com')
+    expect(email().email).toBe('altra@example.com')
   })
 
-  it('resta valido se l\'email non parte, e lo dice', async () => {
-    send.mockResolvedValue({ data: null, error: { name: 'validation_error', message: 'domain not verified' } })
+  it('resta valido se l\'avviso non parte, e lascia traccia', async () => {
+    // FormSubmit risponde 200 anche quando rifiuta.
+    send.mockImplementation(refused)
     const response = await POST(mockPostRequest(valid))
     expect(response.status).toBe(200)
-    expect((await response.json()).emailInviata).toBe(false)
-    expect(console.error).toHaveBeenCalledTimes(2)
+    await Promise.all(sent)
+    expect(console.error).toHaveBeenCalledOnce()
   })
 
   it('non conferma nulla se la richiesta non è stata registrata', async () => {
@@ -94,9 +103,11 @@ describe('recesso online', () => {
 
 describe('messaggi al supporto', () => {
   it('segnala nei registri un avviso che non parte', async () => {
-    send.mockResolvedValue({ data: null, error: { name: 'validation_error', message: 'domain not verified' } })
+    send.mockImplementation(refused)
     const response = await supportPOST(mockPostRequest({ messaggio: 'Ciao', email: 'ada@example.com' }))
     expect(response.status).toBe(200)
+    await Promise.all(sent)
+    expect(email()).toMatchObject({ messaggio: 'Ciao', email: 'ada@example.com' })
     expect(console.error).toHaveBeenCalledOnce()
   })
 })

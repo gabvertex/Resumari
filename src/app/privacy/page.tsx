@@ -129,6 +129,7 @@ export default function PrivacyPolicy() {
               <li>
                 <strong>Fornitori di servizi:</strong> Supabase (database e autenticazione),
                 Stripe (pagamenti), xKiro e Groq (elaborazione AI di testi e audio), Supadata (recupero delle trascrizioni: riceve solo l&apos;indirizzo del video), Resend (email),
+                FormSubmit (avvisi via email per le richieste di supporto e di recesso, che conserva per 30 giorni),
                 Vercel (hosting e, solo con il tuo consenso, misurazione anonima di visite e prestazioni)
                 e Google (accesso con Google e, se lo colleghi, lettura dei tuoi canali YouTube), che
                 operano sotto le rispettive politiche di privacy. Se scegli un modello AI locale, la trascrizione e le tue domande

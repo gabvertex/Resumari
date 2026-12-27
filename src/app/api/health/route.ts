@@ -58,9 +58,6 @@ export async function GET() {
     'SUPABASE_SERVICE_ROLE_KEY',
     'JWT_SECRET',
     'NEXTAUTH_SECRET',
-    // Senza, ricevute di recesso e avvisi non partono.
-    'RESEND_API_KEY',
-    'EMAIL_FROM',
   ];
 
   // Verifica la presenza di ciascuna variabile d'ambiente

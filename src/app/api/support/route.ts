@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { getServiceClient, TABLES } from '@/lib/supabase';
-import { sendEmail, SUPPORT_EMAIL } from '@/lib/email';
+import { notifySupport } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -36,16 +36,13 @@ export async function POST(request: Request) {
         created_at: new Date().toISOString(),
       });
 
-    try {
-      await sendEmail({
-        to: SUPPORT_EMAIL,
-        subject: `Nuovo feedback${nomePulito ? ` da ${nomePulito}` : ''}`,
-        text: `Nome: ${nomePulito || 'Anonimo'}\nEmail: ${emailPulita || 'non fornita'}\n\n${String(messaggio).trim()}`,
-        ...(emailPulita && { replyTo: emailPulita }),
-      });
-    } catch (emailError) {
-      console.error('Email send error:', emailError);
-    }
+    after(() =>
+      notifySupport(`Nuovo feedback${nomePulito ? ` da ${nomePulito}` : ''}`, {
+        nome: nomePulito || 'Anonimo',
+        ...(emailPulita && { email: emailPulita }),
+        messaggio: String(messaggio).trim(),
+      }).catch((err) => console.error('Avviso di supporto non inviato:', err)),
+    );
 
     return NextResponse.json({ success: true });
   } catch (error) {

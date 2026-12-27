@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
-import { sendEmail, SUPPORT_EMAIL } from '@/lib/email';
+import { after, NextResponse } from 'next/server';
+import { notifySupport, SUPPORT_EMAIL } from '@/lib/email';
 import { getClientIp, limitBy } from '@/lib/rate-limit';
 import { getServiceClient, TABLES } from '@/lib/supabase';
 
@@ -11,7 +11,7 @@ const clean = (value: unknown) => (typeof value === 'string' ? value.replace(/\s
 
 /**
  * Funzione di recesso online (art. 54-bis del Codice del consumo): registra la
- * dichiarazione e ne manda ricevuta con contenuto, data e ora. Non richiede
+ * dichiarazione e ne dà ricevuta con contenuto, data e ora. Non richiede
  * l'accesso, perché può recedere anche chi ha già eliminato l'account.
  * Rimborso e chiusura dell'abbonamento restano manuali, da Stripe.
  */
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     `Ricevuta il: ${quando} (ora italiana)`,
     `Nome: ${nome}`,
     `Contratto: abbonamento a Resumari dell'account ${account}`,
-    `Email per la conferma: ${email}`,
+    `Email per le comunicazioni: ${email}`,
     '',
     'Dichiarazione: "Recedo dal contratto relativo al mio abbonamento a Resumari."',
     '',
@@ -56,19 +56,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: `Non siamo riusciti a registrare la richiesta. Riprova o scrivi a ${SUPPORT_EMAIL}.` }, { status: 500 });
   }
 
-  // Da qui il recesso è valido: un'email che non parte non deve farlo sembrare fallito.
-  const [toCustomer, toOwner] = await Promise.allSettled([
-    sendEmail({ to: email, subject: 'Ricevuta del tuo recesso da Resumari', text: ricevuta, replyTo: SUPPORT_EMAIL }),
-    sendEmail({
-      to: SUPPORT_EMAIL,
-      subject: `RECESSO da gestire: ${account}`,
-      text: `Da fare entro 14 giorni, su Stripe: controllare che l'acquisto sia di quell'account e recente, rimborsare e chiudere l'abbonamento.\n\n${ricevuta}`,
-      replyTo: email,
-    }),
-  ]);
-  for (const result of [toCustomer, toOwner]) {
-    if (result.status === 'rejected') console.error('Email di recesso non inviata:', result.reason);
-  }
+  // Il recesso è già valido: l'avviso parte dopo la risposta, così il cliente non aspetta.
+  after(() =>
+    notifySupport(`RECESSO da gestire: ${account}`, {
+      email,
+      da_fare: "Rispondi a questa email con la ricevuta. Entro 14 giorni, su Stripe: controlla che l'acquisto sia di quell'account e recente, rimborsa e chiudi l'abbonamento.",
+      ricevuta,
+    }).catch((err) => console.error('Avviso di recesso non inviato:', err)),
+  );
 
-  return NextResponse.json({ ricevuta, emailInviata: toCustomer.status === 'fulfilled' });
+  return NextResponse.json({ ricevuta });
 }

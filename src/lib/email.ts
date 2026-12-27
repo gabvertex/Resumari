@@ -1,18 +1,22 @@
-import { Resend } from 'resend';
+import { SITE_URL } from './seo';
 
 /** Dove arrivano supporto e richieste di recesso. */
 export const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'gabriele.forestieri0912@gmail.com';
 
-type Message = { to: string; subject: string; text: string; replyTo?: string };
-
 /**
- * Invia un'email di solo testo e lancia un errore se non parte.
- * Resend non lancia: un mittente non verificato torna in `error`, e ignorarlo
- * faceva sparire gli avvisi senza lasciare traccia.
+ * Manda un avviso alla casella di supporto tramite FormSubmit; `email` diventa
+ * il destinatario della risposta. Lancia un errore se l'avviso non parte.
+ * Va chiamata dentro `after()`: FormSubmit può impiegare anche un minuto.
  */
-export async function sendEmail(message: Message): Promise<void> {
-  const { RESEND_API_KEY, EMAIL_FROM } = process.env;
-  if (!RESEND_API_KEY || !EMAIL_FROM) throw new Error('Email non configurate: servono RESEND_API_KEY ed EMAIL_FROM');
-  const { error } = await new Resend(RESEND_API_KEY).emails.send({ from: EMAIL_FROM, ...message });
-  if (error) throw new Error(`${error.name}: ${error.message}`);
+export async function notifySupport(subject: string, fields: Record<string, string>): Promise<void> {
+  const response = await fetch(`https://formsubmit.co/ajax/${SUPPORT_EMAIL}`, {
+    method: 'POST',
+    // L'indirizzo va attivato una volta per sito, riconosciuto da queste intestazioni.
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: SITE_URL, Referer: `${SITE_URL}/` },
+    body: JSON.stringify({ _subject: subject, _template: 'box', ...fields }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  // Risponde 200 anche quando rifiuta: l'esito è in `success`, come stringa.
+  const result = await response.json().catch(() => null);
+  if (String(result?.success) !== 'true') throw new Error(`FormSubmit ${response.status}: ${result?.message ?? 'risposta non valida'}`);
 }
