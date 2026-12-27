@@ -22,6 +22,8 @@ describe('cartella extension/', () => {
       manifest.side_panel.default_path,
       ...Object.values<string>(manifest.icons),
       ...manifest.content_scripts.flatMap((s: { js: string[]; css: string[] }) => [...s.js, ...s.css]),
+      ...manifest.web_accessible_resources.flatMap((r: { resources: string[] }) => r.resources),
+      ...[...read('content.js').matchAll(/getURL\('([^']+)'\)/g)].map((m) => m[1]),
       ...[...read('panel.html').matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]),
       ...[...read('panel.css').matchAll(/url\(["']?(fonts\/[^"')]+)/g)].map((m) => m[1]),
     ]

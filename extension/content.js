@@ -14,13 +14,6 @@
   // Playlist e mix: il link porta al primo video, non a quello che l'utente crede di scegliere.
   const COLLECTION = 'yt-collection-thumbnail-view-model, yt-collections-stack';
   const CHANNEL_PATH = /^\/(@[^/]+|(channel|user|c)\/[^/]+)/;
-  const ICON = [
-    'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z',
-    'M14 2v4a2 2 0 0 0 2 2h4',
-    'M10 9H8',
-    'M16 13H8',
-    'M16 17H8',
-  ];
 
   const videoIdOf = (href) => {
     try {
@@ -35,27 +28,16 @@
   // YouTube tiene nel DOM anche le pagine già visitate, nascoste.
   const visible = (selector) => [...document.querySelectorAll(selector)].find((el) => el.offsetParent);
 
-  // SVG inline: un'immagine chrome-extension:// verrebbe bloccata dalla pagina.
-  function icon() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('aria-hidden', 'true');
-    for (const d of ICON) {
-      const path = document.createElementNS(ns, 'path');
-      path.setAttribute('d', d);
-      svg.append(path);
-    }
-    return svg;
-  }
-
   function createButton(kind, label, title, onClick) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `resumari-btn resumari-${kind}`;
     button.title = title;
     button.setAttribute('aria-label', title);
-    button.append(icon());
+    const logo = document.createElement('img');
+    logo.src = chrome.runtime.getURL('icons/button.png');
+    logo.alt = '';
+    button.append(logo);
     if (label) {
       const text = document.createElement('span');
       text.textContent = label;

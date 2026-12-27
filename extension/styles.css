@@ -1,74 +1,93 @@
-/* Bottoni Resumari su YouTube: viola pieno come le azioni principali della web app,
-   altezza e forma dei bottoni nativi accanto. */
+/* Bottoni Resumari su YouTube: aspetto dei pulsanti "tonal" nativi, valori misurati
+   sulla pagina. L'unico segno distintivo è il logo. */
 .resumari-btn {
+  --resumari-bg: rgba(0, 0, 0, 0.05);
+  --resumari-bg-hover: rgba(0, 0, 0, 0.1);
+  --resumari-text: #0f0f0f;
+  --resumari-rim: rgba(0, 0, 0, 0.05);
+  --resumari-wash: rgba(255, 255, 255, 0.2);
   all: unset;
+  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  color: #fff;
-  background: #9333ea;
-  font: 600 14px/1 Inter, Roboto, Arial, sans-serif;
+  color: var(--resumari-text);
+  background: linear-gradient(var(--resumari-wash), transparent 75%) var(--resumari-bg);
+  font: 500 14px/1 Roboto, Arial, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s, opacity 0.15s, transform 0.15s;
 }
-.resumari-btn:hover { background: #7e22ce; }
-.resumari-btn:active { transform: scale(0.96); }
-.resumari-btn:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
-
-.resumari-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+html[dark] .resumari-btn {
+  --resumari-bg: rgba(255, 255, 255, 0.1);
+  --resumari-bg-hover: rgba(255, 255, 255, 0.2);
+  --resumari-text: #f1f1f1;
+  --resumari-rim: rgba(255, 255, 255, 0.1);
+  --resumari-wash: rgba(255, 255, 255, 0.05);
+}
+.resumari-btn:hover { background-color: var(--resumari-bg-hover); }
+/* Filo di luce sul bordo, che sfuma verso il basso */
+.resumari-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 0.5px;
+  border-radius: inherit;
+  background: linear-gradient(var(--resumari-rim), transparent 75%);
+  mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
   pointer-events: none;
 }
+.resumari-btn:focus-visible { outline: 2px solid var(--resumari-text); outline-offset: 2px; }
+.resumari-btn img { width: 24px; height: 24px; pointer-events: none; }
 
 /* Sotto al video e nella testata del canale */
 .resumari-watch,
 .resumari-channel {
+  gap: 6px;
   padding: 0 16px;
   border-radius: 999px;
 }
 .resumari-watch { margin: 0 8px; }
 
-/* Colonna delle azioni degli Shorts: cerchio con etichetta sotto, come i nativi */
+/* Colonna delle azioni degli Shorts: cerchio con etichetta sotto */
 .resumari-shorts {
-  position: relative;
   width: 48px;
   height: 48px;
   margin-bottom: 30px;
   border-radius: 50%;
 }
-.resumari-shorts svg { width: 22px; height: 22px; }
 .resumari-shorts span {
   position: absolute;
   top: 54px;
-  color: var(--yt-sys-color-baseline--text-primary, #0f0f0f);
   font-size: 12px;
   font-weight: 400;
 }
-
 /* Finestra stretta (per esempio con il pannello aperto): la colonna sta sopra al video. */
-reel-action-bar-view-model:has([class*="WithLabelIsOverlay"]) .resumari-shorts span { color: #fff; }
+reel-action-bar-view-model:has([class*="WithLabelIsOverlay"]) .resumari-shorts {
+  --resumari-bg: rgba(0, 0, 0, 0.3);
+  --resumari-bg-hover: rgba(40, 40, 40, 0.6);
+  --resumari-rim: transparent;
+  --resumari-text: #fff;
+  --resumari-wash: transparent;
+}
 
-/* Miniature: in alto a sinistra, perché a destra YouTube mostra i suoi comandi */
-.resumari-thumb {
+/* Miniature: fondo scuro come la durata del video, leggibile su ogni immagine.
+   In alto a sinistra, perché a destra YouTube mostra i suoi comandi. */
+html .resumari-btn.resumari-thumb {
+  --resumari-bg: rgba(0, 0, 0, 0.6);
+  --resumari-bg-hover: rgba(0, 0, 0, 0.8);
+  --resumari-text: #fff;
+  --resumari-rim: rgba(255, 255, 255, 0.1);
+  --resumari-wash: transparent;
   position: absolute;
   z-index: 10;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   opacity: 0;
 }
-[data-resumari]:hover > .resumari-thumb,
-.resumari-thumb:focus-visible { opacity: 1; }
-@media (hover: none) { .resumari-thumb { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .resumari-btn { transition: none; } }
+html [data-resumari]:hover > .resumari-btn.resumari-thumb,
+html .resumari-btn.resumari-thumb:focus-visible { opacity: 1; }
+@media (hover: none) { html .resumari-btn.resumari-thumb { opacity: 1; } }
