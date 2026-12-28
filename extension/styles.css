@@ -1,10 +1,12 @@
 /* Bottoni Resumari su YouTube: aspetto dei pulsanti "tonal" nativi, valori misurati
-   sulla pagina. L'unico segno distintivo è il logo. */
+   sulla pagina. A distinguerli sono il logo e il bagliore viola che riprende i suoi bordi. */
 .resumari-btn {
   --resumari-bg: rgba(0, 0, 0, 0.05);
   --resumari-bg-hover: rgba(0, 0, 0, 0.1);
   --resumari-text: #0f0f0f;
-  --resumari-rim: rgba(0, 0, 0, 0.05);
+  --resumari-rim: rgba(147, 51, 234, 0.55);
+  --resumari-glow: rgba(147, 51, 234, 0.3);
+  --resumari-blur: 12px;
   --resumari-wash: rgba(255, 255, 255, 0.2);
   all: unset;
   position: relative;
@@ -15,6 +17,8 @@
   justify-content: center;
   color: var(--resumari-text);
   background: linear-gradient(var(--resumari-wash), transparent 75%) var(--resumari-bg);
+  box-shadow: 0 0 var(--resumari-blur) var(--resumari-glow);
+  transition: box-shadow 0.2s;
   font: 500 14px/1 Roboto, Arial, sans-serif;
   white-space: nowrap;
   cursor: pointer;
@@ -24,18 +28,22 @@ html[dark] .resumari-btn {
   --resumari-bg: rgba(255, 255, 255, 0.1);
   --resumari-bg-hover: rgba(255, 255, 255, 0.2);
   --resumari-text: #f1f1f1;
-  --resumari-rim: rgba(255, 255, 255, 0.1);
+  --resumari-rim: rgba(192, 132, 252, 0.75);
+  --resumari-glow: rgba(168, 85, 247, 0.45);
   --resumari-wash: rgba(255, 255, 255, 0.05);
 }
-.resumari-btn:hover { background-color: var(--resumari-bg-hover); }
-/* Filo di luce sul bordo, che sfuma verso il basso */
+.resumari-btn:hover {
+  background-color: var(--resumari-bg-hover);
+  box-shadow: 0 0 var(--resumari-blur) var(--resumari-glow), 0 0 var(--resumari-blur) var(--resumari-glow);
+}
+/* Filo di luce sul bordo, come nei nativi ma viola */
 .resumari-btn::before {
   content: "";
   position: absolute;
   inset: 0;
-  padding: 0.5px;
+  padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(var(--resumari-rim), transparent 75%);
+  background: linear-gradient(var(--resumari-rim), transparent 150%);
   mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
   pointer-events: none;
 }
@@ -49,7 +57,8 @@ html[dark] .resumari-btn {
   padding: 0 16px;
   border-radius: 999px;
 }
-.resumari-watch { margin: 0 8px; }
+/* La barra sotto al video taglia ciò che esce di 4px: alone più raccolto. */
+.resumari-btn.resumari-watch { --resumari-blur: 6px; margin: 0 8px; }
 
 /* Colonna delle azioni degli Shorts: cerchio con etichetta sotto */
 .resumari-shorts {
@@ -68,7 +77,8 @@ html[dark] .resumari-btn {
 reel-action-bar-view-model:has([class*="WithLabelIsOverlay"]) .resumari-shorts {
   --resumari-bg: rgba(0, 0, 0, 0.3);
   --resumari-bg-hover: rgba(40, 40, 40, 0.6);
-  --resumari-rim: transparent;
+  --resumari-rim: rgba(192, 132, 252, 0.75);
+  --resumari-glow: rgba(168, 85, 247, 0.45);
   --resumari-text: #fff;
   --resumari-wash: transparent;
 }
@@ -79,7 +89,8 @@ html .resumari-btn.resumari-thumb {
   --resumari-bg: rgba(0, 0, 0, 0.6);
   --resumari-bg-hover: rgba(0, 0, 0, 0.8);
   --resumari-text: #fff;
-  --resumari-rim: rgba(255, 255, 255, 0.1);
+  --resumari-rim: rgba(192, 132, 252, 0.75);
+  --resumari-glow: rgba(168, 85, 247, 0.6);
   --resumari-wash: transparent;
   position: absolute;
   z-index: 10;

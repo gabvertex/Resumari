@@ -20,5 +20,6 @@ declare namespace chrome {
       remove(key: string): Promise<void>;
       onChanged: Event<[]>;
     };
+    local: { get(key: string): Promise<Record<string, unknown>>; onChanged: Event<[]> };
   };
 }

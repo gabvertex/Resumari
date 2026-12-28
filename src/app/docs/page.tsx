@@ -435,7 +435,7 @@ export default function DocsPage() {
             </P>
             <P>
               Il pannello usa l’account con cui hai fatto l’accesso su Resumari: per entrare o uscire si
-              passa dal sito. A Resumari arrivano il link del video che scegli di trascrivere e le domande
+              passa dal sito. Il tema può essere sempre chiaro oppure lo stesso di YouTube. A Resumari arrivano il link del video che scegli di trascrivere e le domande
               che scrivi in chat.
             </P>
             <Note>

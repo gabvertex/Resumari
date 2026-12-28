@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- il pannello gira fuori da Next */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowUpRight, FileText, Library, Loader2, MessageSquare, Moon, Play, Sun } from "lucide-react";
+import { ArrowUpRight, FileText, Library, Loader2, MessageSquare, Play, Sun } from "lucide-react";
 import { CREDIT_COSTS, getCreditsUsage } from "@/lib/plans";
 import type { StoredUser } from "@/lib/session";
 import { ApiError, fetchLibrary, fetchUser, SITE, transcribe, type Video } from "./api";
@@ -46,18 +46,51 @@ function useTabVideo(): TabVideo | null | undefined {
   return video;
 }
 
-function ThemeButton() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
-  const toggle = () => {
-    document.documentElement.classList.toggle("dark", !dark);
-    localStorage.setItem("theme", dark ? "light" : "dark");
-    setDark(!dark);
+// Il tema è chiaro per scelta, altrimenti quello di YouTube (lo pubblica content.js;
+// finché non si è mai aperto YouTube vale quello del sistema).
+let youtubeDark = matchMedia("(prefers-color-scheme: dark)").matches;
+const alwaysLight = () => localStorage.getItem("theme") === "light";
+const applyTheme = () => document.documentElement.classList.toggle("dark", !alwaysLight() && youtubeDark);
+async function readYouTubeTheme() {
+  const saved = (await chrome.storage.local.get("youtubeDark")).youtubeDark;
+  if (typeof saved === "boolean") youtubeDark = saved;
+  applyTheme();
+}
+
+function ThemeSwitch() {
+  const [light, setLight] = useState(alwaysLight);
+  const choose = (next: boolean) => {
+    localStorage.setItem("theme", next ? "light" : "youtube");
+    applyTheme();
+    setLight(next);
   };
-  const label = dark ? "Passa al tema chiaro" : "Passa al tema scuro";
-  return (
-    <button type="button" onClick={toggle} title={label} aria-label={label} className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
-      {dark ? <Sun size={16} /> : <Moon size={16} />}
+  const option = (value: boolean, label: string, icon: ReactNode) => (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={light === value}
+      onClick={() => choose(value)}
+      className={`rounded-md p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-purple-500 ${
+        light === value
+          ? "bg-white text-purple-700 shadow-sm dark:bg-zinc-900 dark:text-purple-300"
+          : "text-gray-500 hover:text-gray-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+      }`}
+    >
+      {icon}
     </button>
+  );
+  return (
+    <div role="group" aria-label="Tema" className="flex shrink-0 rounded-lg bg-gray-100 p-0.5 dark:bg-zinc-800">
+      {option(true, "Tema chiaro", <Sun size={15} />)}
+      {option(
+        false,
+        "Tema di YouTube",
+        <svg viewBox="0 0 24 24" width={15} height={15} aria-hidden="true" fill="currentColor" fillRule="evenodd">
+          <path d="M6 4h12a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Zm4 4.5v7l6-3.5Z" />
+        </svg>,
+      )}
+    </div>
   );
 }
 
@@ -65,14 +98,15 @@ function Header({ user }: { user?: StoredUser | null }) {
   const usage = user ? getCreditsUsage(user) : null;
   return (
     <header className="flex shrink-0 items-center gap-2 border-b border-gray-100 px-4 py-3 dark:border-zinc-800">
-      <img src="icons/icon48.png" alt="" className="size-7 rounded-lg" />
-      <span className="mr-auto text-base font-black tracking-tight">Resumari</span>
+      <img src="icons/icon48.png" alt="" className="size-7 shrink-0 rounded-lg" />
+      <span className="text-base font-black tracking-tight max-[350px]:sr-only">Resumari</span>
+      <span className="flex-1" />
       {usage && (
         <a
           href={`${SITE}/#pricing`}
           target="_blank"
           title={`Piano ${usage.planName}`}
-          className={`rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap tabular-nums ${
             usage.exhausted
               ? "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400"
               : "bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300"
@@ -81,7 +115,7 @@ function Header({ user }: { user?: StoredUser | null }) {
           {usage.remaining === 1 ? "1 credito" : `${usage.remaining.toLocaleString("it-IT")} crediti`}
         </a>
       )}
-      <ThemeButton />
+      <ThemeSwitch />
       <a href={`${SITE}/chat`} target="_blank" title="Apri la web app" aria-label="Apri la web app" className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:text-zinc-400 dark:hover:bg-zinc-800">
         <ArrowUpRight size={16} />
       </a>
@@ -304,6 +338,5 @@ function App() {
   );
 }
 
-const theme = localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-document.documentElement.classList.toggle("dark", theme === "dark");
-createRoot(document.getElementById("root")!).render(<App />);
+chrome.storage.local.onChanged.addListener(readYouTubeTheme);
+void readYouTubeTheme().finally(() => createRoot(document.getElementById("root")!).render(<App />));

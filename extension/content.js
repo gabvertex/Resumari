@@ -134,12 +134,21 @@
     });
   }
 
+  // Il pannello può seguire il tema di YouTube, ma da lì non vede la pagina.
+  let youtubeDark;
+  function publishTheme() {
+    const dark = document.documentElement.hasAttribute('dark');
+    if (dark === youtubeDark) return;
+    youtubeDark = dark;
+    chrome.storage.local.set({ youtubeDark });
+  }
+
   let timer = null;
   function update() {
     timer = null;
     // Contesto revocato (estensione ricaricata): qui subentra una nuova istanza.
     if (!chrome.runtime?.id) return observer.disconnect();
-    for (const job of [thumbnailButtons, watchButton, shortsButton, channelButton]) {
+    for (const job of [publishTheme, thumbnailButtons, watchButton, shortsButton, channelButton]) {
       try {
         job();
       } catch (error) {
@@ -172,6 +181,7 @@
 
   document.querySelectorAll('.resumari-btn').forEach((old) => old.remove());
   observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['dark'] });
   window.addEventListener('yt-navigate-finish', schedule);
   update();
 })();
