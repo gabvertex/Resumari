@@ -155,7 +155,9 @@ export function soften(points: THREE.Vector3[]) {
   const step = 0.06;
   let dense: { point: THREE.Vector3; soft: boolean }[] = points.flatMap((point, i) => {
     const next = points[(i + 1) % points.length];
-    const parts = Math.max(1, Math.round(point.distanceTo(next) / step));
+    const gap = Math.round(point.distanceTo(next) / step);
+    // Due passi non sono un salto ma una pendenza: riempirla in linea retta la renderebbe ondulata.
+    const parts = gap > 2 ? gap : 1;
     return Array.from({ length: parts }, (_, k) => ({ point: point.clone().lerp(next, k / parts), soft: parts > 1 }));
   });
   // Solo attorno ai salti: gli altri angoli seguono già il bordo.

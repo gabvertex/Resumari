@@ -129,13 +129,14 @@ export async function createLogoScene(canvas: HTMLCanvasElement, track: Track): 
   pivot.add(logo);
 
   // La lastra: dietro ha l'angolo tagliato, davanti un foglio con la tacca della piega.
-  const outline = roundedShape([
-    [-HALF_W, -HALF_H, 0.25],
+  const silhouette = (lowLeft: number) => roundedShape([
+    [-HALF_W, -HALF_H, lowLeft],
     [HALF_W, -HALF_H, 0.25],
     [HALF_W, HALF_H - FOLD, 0.16],
     [HALF_W - FOLD, HALF_H, 0.1],
     [-HALF_W, HALF_H, 0.26],
   ]);
+  const outline = silhouette(0.25);
   const notch = [HALF_W - FOLD, HALF_H - FOLD] as const;
   const sheet = roundedShape([
     [-HALF_W, -HALF_H, 0.25],
@@ -184,12 +185,20 @@ export async function createLogoScene(canvas: HTMLCanvasElement, track: Track): 
   const foldEnd = nearest(ahead, HALF_W, HALF_H - FOLD);
   const foldStart = nearest(ahead, HALF_W - FOLD, HALF_H);
   const cut = edge(outline, FRONT - SHEET);
+  // Nell'angolo il filo scende da davanti a dietro poco alla volta: con un salto farebbe una piega.
+  const { lerp, smoothstep } = THREE.MathUtils;
   const loop = soften([
-    ...behind.slice(low + 1, foldEnd),
+    ...behind.slice(low, foldEnd),
     ...cut.slice(foldEnd, foldStart),
     ...ahead.slice(foldStart),
     ...ahead.slice(0, low),
-  ]);
+  ].map((point, i, { length }) => {
+    // Il giro comincia nell'angolo: gli ultimi punti gli stanno appena prima.
+    const run = i < length / 2 ? i : i - length;
+    return Math.abs(run) < 5 ? point.clone().setZ(lerp(FRONT, BACK, smoothstep(run, -3, 5))) : point;
+  }));
+  // Dietro l'angolo è più tondo: di fronte la lastra lo copre e il filo non si vede doppio.
+  const backEdge = edge(silhouette(0.45), BACK - 0.02);
   const crease = [[HALF_W - 0.27, notch[1] + 0.15], [notch[0] + 0.15, HALF_H - 0.27]]
     .map(([x, y]) => new THREE.Vector3(x, y, FACE_Z));
   const ring = neon(loop, clock, { radius: 0.15, core: 0.145, glow: 0.45 });
@@ -197,7 +206,7 @@ export async function createLogoScene(canvas: HTMLCanvasElement, track: Track): 
   logo.add(
     // Il bordo davanti è sottile, quello dietro viola: il giro gli passa sopra.
     neon(edge(sheet, FRONT), clock, { radius: 0.06, core: 0.2, glow: 0.3, wire: "#b7a4dd", color: "#4b2a86" }),
-    neon(behind, clock, { radius: 0.12, core: 0.17, glow: 0.4 }),
+    neon(backEdge, clock, { radius: 0.12, core: 0.17, glow: 0.4 }),
     ring,
     neon(crease, clock, { radius: 0.07, core: 0.32, glow: 0.4, wire: "#f3e6ff", closed: false }),
   );
