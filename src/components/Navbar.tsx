@@ -116,7 +116,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="fixed top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 h-16 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-xl z-50 flex items-center justify-between px-5 md:px-8 rounded-2xl border border-white/20 dark:border-white/10 shadow-lg shadow-black/5">
+    <nav className="fixed top-3 left-3 right-3 md:top-4 md:left-6 md:right-6 h-16 bg-white/90 dark:bg-zinc-900/70 backdrop-blur-xl z-50 flex items-center justify-between px-5 md:px-8 rounded-2xl border border-white/20 dark:border-white/10 shadow-lg shadow-black/5">
       <div className="flex items-center gap-8">
         <Link href="/" className="flex items-center gap-2 cursor-pointer group">
           <Image
@@ -134,7 +134,7 @@ export default function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="px-4 py-2 text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50/80 dark:hover:bg-white/10 rounded-xl transition-all"
+              className="px-4 py-2 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50/80 dark:hover:bg-white/10 rounded-xl transition-all"
             >
               {item.label}
             </Link>

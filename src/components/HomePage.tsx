@@ -5,9 +5,8 @@ import { useToast } from "./ToastProvider";
 import Navbar from "./Navbar";
 import Hero from "./Hero";
 import DemoSection from "./DemoSection";
-import StepsSection from "./Step";
+import LogoStory from "./LogoStory";
 import TranscriptionSection from "./Transcription";
-import FeaturesSection from "./Features";
 import Pricing from "./Pricing";
 import Faq from "./Faq";
 import Footer from "./Footer";
@@ -27,10 +26,9 @@ export default function HomePage() {
       <Navbar />
       <main>
         <Hero />
-        <DemoSection />
-        <StepsSection />
-        <FeaturesSection />
         <TranscriptionSection />
+        <DemoSection />
+        <LogoStory />
         <Pricing />
         <Faq />
       </main>

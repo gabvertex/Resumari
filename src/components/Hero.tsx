@@ -1,9 +1,10 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Zap, Shield, Sparkles } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { useRef } from "react";
 import Link from "next/link";
+import { FREE_VIDEOS } from "@/lib/plans";
 import AddToChromeButton from "./AddToChromeButton";
 
 export default function Hero() {
@@ -58,58 +59,6 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} className="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-28 pb-16 md:pt-44 md:pb-20 overflow-hidden bg-white dark:bg-zinc-950" style={{ position: 'relative' }}>
-      {/* Pannello a griglia con copertine YT — copre TUTTA la hero, brick-wall, scroll orizzontale continuo */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden>
-        {/* Dissolvenza ai bordi del pannello: maschera orizzontale (bordi di
-            uscita/entrata dello scroll) + verticale (stacco sezione). La riga
-            è triplicata per il loop, quindi il punto di cucitura è a -1/3. */}
-        <div
-          className="absolute inset-0 flex flex-col justify-center gap-2 md:gap-3 py-4 opacity-100"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)",
-            WebkitMaskComposite: "source-in",
-            maskImage:
-              "linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)",
-            maskComposite: "intersect",
-          }}
-        >
-          {rows.map((row, rowIdx) => {
-            const isReverse = rowIdx % 2 === 1;
-            return (
-              <div
-                key={rowIdx}
-                className={`flex gap-3 md:gap-4 w-max will-change-transform ${
-                  isReverse ? "animate-hero-scroll-right" : "animate-hero-scroll-left"
-                }`}
-                style={{
-                  animationDuration: `${52 + (rowIdx % 3) * 8}s`,
-                }}
-              >
-                {[...row, ...row, ...row].map((vid, i) => (
-                  <div
-                    key={`${rowIdx}-${i}-${vid}`}
-                    className="shrink-0 w-[180px] md:w-[220px] lg:w-[244px] aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-zinc-800 shadow-md ring-1 ring-black/10 dark:ring-white/10 opacity-95"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`https://img.youtube.com/vi/${vid}/mqdefault.jpg`}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover"
-                      draggable={false}
-                    />
-                  </div>
-                ))}
-              </div>
-            );
-          })}
-        </div>
-        {/* Velo coprente per leggibilità delle scritte sopra la griglia */}
-        <div className="absolute inset-0 bg-white/75 dark:bg-zinc-950/70 backdrop-blur-[0.5px]" />
-      </div>
-
       {/* Blobs decorativi dietro la griglia */}
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none opacity-40">
         <motion.div style={{ y: blob1Y }} className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-100/40 dark:bg-purple-900/18 rounded-full blur-[140px] animate-pulse" />
@@ -181,22 +130,71 @@ export default function Hero() {
           <AddToChromeButton variant="hero" />
         </motion.div>
 
-        {/* Trust Badges */}
-        <motion.div
+        <motion.ul
           variants={itemVariants}
-          className="mt-16 flex flex-wrap justify-center gap-8 opacity-40 grayscale hover:grayscale-0 transition-all duration-500"
+          className="mt-10 flex flex-col gap-x-8 gap-y-2 text-base font-bold text-gray-900 dark:text-gray-100 sm:flex-row sm:flex-wrap sm:justify-center"
         >
-          <div className="flex items-center gap-2 font-bold text-sm tracking-tighter uppercase">
-            <Zap size={18} fill="currentColor" /> Turbo Processing
-          </div>
-          <div className="flex items-center gap-2 font-bold text-sm tracking-tighter uppercase">
-            <Shield size={18} fill="currentColor" /> Secure Data
-          </div>
-          <div className="flex items-center gap-2 font-bold text-sm tracking-tighter uppercase">
-            <Sparkles size={18} fill="currentColor" /> AI Powered
-          </div>
-        </motion.div>
+          {[`I primi ${FREE_VIDEOS} video sono gratis`, "Nessuna carta di credito", "Demo senza registrazione"].map((fact) => (
+            <li key={fact} className="flex items-center gap-2">
+              <Check size={18} strokeWidth={3} aria-hidden className="shrink-0 text-purple-600 dark:text-purple-400" />
+              {fact}
+            </li>
+          ))}
+        </motion.ul>
       </motion.div>
+
+      {/* Sta dopo il testo: su rete lenta, prima, si spostava mentre il testo arrivava. */}
+      {/* Pannello a griglia con copertine YT — copre TUTTA la hero, brick-wall, scroll orizzontale continuo */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none" aria-hidden>
+        {/* Dissolvenza ai bordi del pannello: maschera orizzontale (bordi di
+            uscita/entrata dello scroll) + verticale (stacco sezione). La riga
+            è triplicata per il loop, quindi il punto di cucitura è a -1/3. */}
+        <div
+          className="absolute inset-0 flex flex-col justify-center gap-2 md:gap-3 py-4 opacity-100"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)",
+            WebkitMaskComposite: "source-in",
+            maskImage:
+              "linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, transparent, black 10%, black 90%, transparent)",
+            maskComposite: "intersect",
+          }}
+        >
+          {rows.map((row, rowIdx) => {
+            const isReverse = rowIdx % 2 === 1;
+            return (
+              <div
+                key={rowIdx}
+                className={`flex gap-3 md:gap-4 w-max will-change-transform ${
+                  isReverse ? "animate-hero-scroll-right" : "animate-hero-scroll-left"
+                }`}
+                style={{
+                  animationDuration: `${52 + (rowIdx % 3) * 8}s`,
+                }}
+              >
+                {[...row, ...row, ...row].map((vid, i) => (
+                  <div
+                    key={`${rowIdx}-${i}-${vid}`}
+                    className="shrink-0 w-[180px] md:w-[220px] lg:w-[244px] aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-zinc-800 shadow-md ring-1 ring-black/10 dark:ring-white/10 opacity-95"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`https://img.youtube.com/vi/${vid}/mqdefault.jpg`}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                      draggable={false}
+                    />
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+        {/* Velo coprente per leggibilità delle scritte sopra la griglia */}
+        <div className="absolute inset-0 bg-white/75 dark:bg-zinc-950/70 backdrop-blur-[0.5px]" />
+      </div>
     </section>
   );
 }
