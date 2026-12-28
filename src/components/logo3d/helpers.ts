@@ -5,16 +5,8 @@ export const pause = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 export type Corner = [x: number, y: number, radius: number];
 
-/** `bow` incurva appena i lati verso l'esterno: nessuna linea perfettamente dritta. */
-export function roundedShape(corners: Corner[], bow = 0) {
+export function roundedShape(corners: Corner[]) {
   const shape = new THREE.Shape();
-  let first = new THREE.Vector2();
-  const side = (to: THREE.Vector2) => {
-    const from = shape.currentPoint;
-    const reach = bow * from.distanceTo(to);
-    const out = new THREE.Vector2(to.y - from.y, from.x - to.x).setLength(reach);
-    shape.quadraticCurveTo((from.x + to.x) / 2 + out.x, (from.y + to.y) / 2 + out.y, to.x, to.y);
-  };
   corners.forEach(([x, y, r], i) => {
     const corner = new THREE.Vector2(x, y);
     const toward = ([tx, ty]: Corner) =>
@@ -22,11 +14,9 @@ export function roundedShape(corners: Corner[], bow = 0) {
     const start = toward(corners.at(i - 1)!);
     const end = toward(corners[(i + 1) % corners.length]);
     if (i === 0) shape.moveTo(start.x, start.y);
-    else side(start);
+    else shape.lineTo(start.x, start.y);
     shape.quadraticCurveTo(x, y, end.x, end.y);
-    if (i === 0) first = start;
   });
-  side(first);
   shape.closePath();
   return shape;
 }
@@ -42,18 +32,16 @@ interface PuffOptions {
   back?: boolean;
   /** Sul dorso niente immagine: si vedrebbe allo specchio. */
   plainBack?: boolean;
-  /** Punti lungo il contorno: di più per le sagome grandi. */
-  detail?: number;
 }
 
 /** Dà spessore a una sagoma: faccia piana e bordo smussato. */
 export function puff(shape: THREE.Shape, height: number, options: PuffOptions = {}) {
-  const { power = 12, back = true, plainBack = false, detail = 96 } = options;
-  const outline = shape.getSpacedPoints(detail).slice(0, -1);
+  const { power = 12, back = true, plainBack = false } = options;
+  const outline = shape.getSpacedPoints(96).slice(0, -1);
   const n = outline.length;
   const centre = outline.reduce((sum, p) => sum.add(p), new THREE.Vector2()).divideScalar(n);
   const low = Math.min(...outline.map((p) => p.y));
-  const rings = 14;
+  const rings = 9;
   const positions: number[] = [];
   const uvs: number[] = [];
   const index: number[] = [];
@@ -113,8 +101,8 @@ export function slab(shape: THREE.Shape, depth: number, bevel: number) {
     bevelSize: bevel,
     bevelOffset: -bevel - 0.02,
     bevelThickness: bevel,
-    bevelSegments: 6,
-    curveSegments: 16,
+    bevelSegments: 3,
+    curveSegments: 10,
   }).translate(0, 0, bevel - depth);
 }
 
@@ -161,6 +149,24 @@ void main() {
   gl_FragColor = vec4( mix( uColor, wire, core ), max( max( core, rim * 0.92 ), glow ) );
   #include <colorspace_fragment>
 }`;
+
+/** Riempie i salti tra i punti di un giro chiuso e ne arrotonda gli angoli: il tubo non si spezza. */
+export function soften(points: THREE.Vector3[]) {
+  const step = 0.06;
+  let dense: { point: THREE.Vector3; soft: boolean }[] = points.flatMap((point, i) => {
+    const next = points[(i + 1) % points.length];
+    const parts = Math.max(1, Math.round(point.distanceTo(next) / step));
+    return Array.from({ length: parts }, (_, k) => ({ point: point.clone().lerp(next, k / parts), soft: parts > 1 }));
+  });
+  // Solo attorno ai salti: gli altri angoli seguono già il bordo.
+  const near = dense.map((_, i) => [-3, -2, -1, 0, 1, 2, 3].some((k) => dense.at((i + k) % dense.length)!.soft));
+  for (let pass = 0; pass < 8; pass++) {
+    dense = dense.map((current, i) => near[i]
+      ? { ...current, point: current.point.clone().multiplyScalar(2).add(dense.at(i - 1)!.point).add(dense[(i + 1) % dense.length].point).divideScalar(4) }
+      : current);
+  }
+  return dense.map(({ point }) => point);
+}
 
 interface NeonOptions {
   /** Raggio dell'alone. Oltre il raggio degli angoli il tubo si annoda. */

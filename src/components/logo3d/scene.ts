@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createActs, type Act, type Line } from "./acts";
-import { canvasTexture, neon, pause, puff, roundedRect, roundedShape, slab, studio } from "./helpers";
+import { canvasTexture, neon, pause, puff, roundedRect, roundedShape, slab, soften, studio } from "./helpers";
 
 // Il logo di Resumari (public/resumari.png) in 3D: lastra spessa di vetro nero, neon
 // viola sul contorno, angolo piegato, quadratino, quattro righe e scintille.
@@ -9,8 +9,7 @@ const HALF_W = 1.7;
 const HALF_H = 2.02;
 const FOLD = 1.02;
 const DEPTH = 0.7;
-const SHEET = 0.17; // quanto è bombato il foglio davanti, quello con la tacca
-const BOW = 0.012; // curvatura dei lati
+const SHEET = 0.16; // spessore del foglio davanti, quello con la tacca
 const FACE_Z = 0.1;
 
 // La posa del logo: si vedono il fianco destro e il bordo in basso.
@@ -131,50 +130,48 @@ export async function createLogoScene(canvas: HTMLCanvasElement, track: Track): 
 
   // La lastra: dietro ha l'angolo tagliato, davanti un foglio con la tacca della piega.
   const outline = roundedShape([
-    [-HALF_W, -HALF_H, 0.42],
-    [HALF_W, -HALF_H, 0.42],
-    [HALF_W, HALF_H - FOLD, 0.3],
-    [HALF_W - FOLD, HALF_H, 0.24],
-    [-HALF_W, HALF_H, 0.42],
-  ], BOW);
+    [-HALF_W, -HALF_H, 0.25],
+    [HALF_W, -HALF_H, 0.25],
+    [HALF_W, HALF_H - FOLD, 0.16],
+    [HALF_W - FOLD, HALF_H, 0.1],
+    [-HALF_W, HALF_H, 0.26],
+  ]);
   const notch = [HALF_W - FOLD, HALF_H - FOLD] as const;
   const sheet = roundedShape([
-    [-HALF_W, -HALF_H, 0.42],
-    [HALF_W, -HALF_H, 0.42],
-    [HALF_W, notch[1], 0.26],
-    [...notch, 0.3],
-    [notch[0], HALF_H, 0.14],
-    [-HALF_W, HALF_H, 0.42],
-  ], BOW);
+    [-HALF_W, -HALF_H, 0.25],
+    [HALF_W, -HALF_H, 0.25],
+    [HALF_W, notch[1], 0.14],
+    [...notch, 0.18],
+    [notch[0], HALF_H, 0.06],
+    [-HALF_W, HALF_H, 0.26],
+  ]);
   const glass = new THREE.MeshStandardMaterial({ color: "#08060e", roughness: 0.2, metalness: 0.35 });
-  const body = new THREE.Mesh(slab(outline, DEPTH - SHEET, 0.13), glass);
+  const body = new THREE.Mesh(slab(outline, DEPTH - SHEET, 0.05), glass);
   body.position.z = FACE_Z - SHEET;
-  // Bombato come vetro lucidato: piano al centro, curvo verso il bordo.
-  const front = new THREE.Mesh(puff(sheet, SHEET, { power: 9, back: false, detail: 260 }), glass);
-  front.position.z = FACE_Z - SHEET;
+  const front = new THREE.Mesh(slab(sheet, SHEET, 0.035), glass);
+  front.position.z = FACE_Z;
   logo.add(body, front);
   await pause();
 
   const flapShape = roundedShape([
-    [notch[0] + 0.13, notch[1] + 0.13, 0.2],
-    [HALF_W - 0.31, notch[1] + 0.13, 0.13],
-    [notch[0] + 0.13, HALF_H - 0.31, 0.13],
-  ], 0.03);
+    [notch[0] + 0.13, notch[1] + 0.13, 0.12],
+    [HALF_W - 0.25, notch[1] + 0.13, 0.04],
+    [notch[0] + 0.13, HALF_H - 0.25, 0.04],
+  ]);
   const flapMap = flapTexture();
   flapMap.offset.set(-notch[0], -notch[1]);
   const flap = new THREE.Mesh(
     puff(flapShape, 0.05),
     new THREE.MeshStandardMaterial({ color: "#000", emissive: "#fff", emissiveMap: flapMap, roughness: 0.3 }),
   );
-  flap.position.z = FACE_Z - SHEET + 0.02;
+  flap.position.z = FACE_Z - 0.06;
   logo.add(flap);
 
   // Il neon del logo è un solo giro: a sinistra e in alto corre sul bordo davanti, poi
   // passa dietro nell'angolo in basso a sinistra e torna davanti dove inizia la piega.
   const clock = { value: 0 };
-  // Davanti il filo sta nella fessura sotto il foglio, dietro sullo smusso.
-  const FRONT = FACE_Z - SHEET + 0.02;
-  const BACK = FACE_Z - DEPTH + 0.05;
+  const FRONT = FACE_Z - 0.015;
+  const BACK = FACE_Z - DEPTH + 0.015;
   const edge = (shape: THREE.Shape, z: number) =>
     shape.getSpacedPoints(180).slice(0, -1).map((p) => new THREE.Vector3(p.x, p.y, z));
   const nearest = (points: THREE.Vector3[], x: number, y: number) => {
@@ -186,29 +183,23 @@ export async function createLogoScene(canvas: HTMLCanvasElement, track: Track): 
   const low = nearest(ahead, -HALF_W, -HALF_H);
   const foldEnd = nearest(ahead, HALF_W, HALF_H - FOLD);
   const foldStart = nearest(ahead, HALF_W - FOLD, HALF_H);
-  // Passa da davanti a dietro poco alla volta lungo la curva: con un salto il filo farebbe una piega.
-  const SLOPE = 7;
-  const loop = ahead.map((point, i) => {
-    // Il giro è chiuso: i punti alla fine dell'elenco stanno poco prima di `low`.
-    const run = (i - low + ahead.length * 1.4) % ahead.length - ahead.length * 0.4;
-    const { lerp, smoothstep } = THREE.MathUtils;
-    const inside = Math.min(run, foldEnd - low - run);
-    // Sulla piega il foglio non c'è: il filo si appoggia più in basso, sullo smusso.
-    const front = FRONT - 0.09 * (1 - smoothstep(run, foldStart - low, foldStart - low + SLOPE));
-    return point.clone().setZ(lerp(run < 0 ? FRONT : front, BACK, smoothstep(inside, -SLOPE, SLOPE)));
-  });
-  const flapEdge = edge(flapShape, FRONT + 0.03);
-  const crease = flapEdge.slice(nearest(flapEdge, HALF_W, notch[1]), nearest(flapEdge, notch[0], HALF_H) + 1);
+  const cut = edge(outline, FRONT - SHEET);
+  const loop = soften([
+    ...behind.slice(low + 1, foldEnd),
+    ...cut.slice(foldEnd, foldStart),
+    ...ahead.slice(foldStart),
+    ...ahead.slice(0, low),
+  ]);
+  const crease = [[HALF_W - 0.27, notch[1] + 0.15], [notch[0] + 0.15, HALF_H - 0.27]]
+    .map(([x, y]) => new THREE.Vector3(x, y, FACE_Z));
   const ring = neon(loop, clock, { radius: 0.15, core: 0.145, glow: 0.45 });
-  const crest = neon(crease, clock, { radius: 0.06, core: 0.3, glow: 0.4, wire: "#f3e6ff", closed: false });
-  ring.renderOrder = crest.renderOrder = 0.5;
+  ring.renderOrder = 0.5;
   logo.add(
     // Il bordo davanti è sottile, quello dietro viola: il giro gli passa sopra.
     neon(edge(sheet, FRONT), clock, { radius: 0.06, core: 0.2, glow: 0.3, wire: "#b7a4dd", color: "#4b2a86" }),
     neon(behind, clock, { radius: 0.12, core: 0.17, glow: 0.4 }),
     ring,
-    neon(flapEdge, clock, { radius: 0.035, core: 0.2, glow: 0.2, wire: "#8f7bb8", color: "#4b2a86" }),
-    crest,
+    neon(crease, clock, { radius: 0.07, core: 0.32, glow: 0.4, wire: "#f3e6ff", closed: false }),
   );
   await pause();
 
