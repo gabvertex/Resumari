@@ -16,7 +16,7 @@ interface Logo3DProps {
 
 /**
  * Il logo in 3D. Finché la scena non è pronta, e per sempre se manca WebGL o
- * sono attive le animazioni ridotte, resta un'immagine dello stesso modello.
+ * sono attive le animazioni ridotte, resta l'immagine del logo, nella stessa posa.
  */
 export default function Logo3D({ act, track, side, className = "" }: Logo3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -84,7 +84,7 @@ export default function Logo3D({ act, track, side, className = "" }: Logo3DProps
     <div className={`relative ${className}`}>
       <div className={`absolute inset-y-0 left-0 w-full lg:w-1/2 ${side === "right" ? "lg:translate-x-full" : ""}`}>
         <Image
-          src="/logo-plastilina.webp"
+          src="/resumari.png"
           alt=""
           fill
           sizes="(min-width: 1024px) 50vw, 90vw"

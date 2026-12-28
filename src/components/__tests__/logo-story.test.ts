@@ -10,7 +10,7 @@ describe('Come funziona e Funzionalità', () => {
   const html = renderToStaticMarkup(createElement(LogoStory))
 
   it('contiene i tre passi, le ancore del menu e l’immagine di riserva', () => {
-    for (const text of ['Incolla il link', 'Resumari trascrive', 'Hai i punti chiave', 'id="steps"', 'id="features"', 'logo-plastilina.webp']) {
+    for (const text of ['Incolla il link', 'Resumari trascrive', 'Hai i punti chiave', 'id="steps"', 'id="features"', 'resumari.png']) {
       expect(html).toContain(text)
     }
   })

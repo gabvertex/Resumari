@@ -2,12 +2,28 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import AddToChromeButton from "@/components/AddToChromeButton";
 import Breadcrumb from "@/components/Breadcrumb";
 import JsonLd from "@/components/JsonLd";
+import FeatureLogo from "@/components/logo3d/FeatureLogo";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { featureDetails, getFeatureBySlug } from "@/lib/features-detail";
-import { Check, HelpCircle } from "lucide-react";
+import { Check } from "lucide-react";
+import type { ReactNode } from "react";
+
+// Stesse misure e stesse righe di "Cosa puoi farci" nella landing.
+const WIDTH = "mx-auto max-w-7xl px-6 min-[1920px]:max-w-[1680px]";
+const ROWS = "divide-y divide-gray-200 border-y border-gray-200 dark:divide-zinc-800 dark:border-zinc-800";
+const LINK =
+  "font-bold text-purple-700 underline decoration-purple-300 underline-offset-4 hover:decoration-current dark:text-purple-300 dark:decoration-purple-700";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-12">
+      <h2 className="text-3xl font-black tracking-tight text-balance lg:text-4xl">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export function generateStaticParams() {
   return featureDetails.map((f) => ({ slug: f.slug }));
@@ -29,69 +45,71 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const f = getFeatureBySlug(slug);
   if (!f) notFound();
-  const Icon = f.icon;
+  const others = featureDetails.filter((other) => other.slug !== slug);
 
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950">
+    <div className="min-h-screen bg-white text-gray-900 dark:bg-zinc-950 dark:text-gray-100">
       <JsonLd data={faqJsonLd(f.faqs)} />
       <Navbar />
-      <main className="pt-28 pb-16">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Funzionalità", href: "/features" }, { label: f.title }]} className="mb-8 justify-center" />
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-purple-600 to-red-600 flex items-center justify-center text-white mb-6">
-            <Icon size={28} />
+      <main>
+        <div className="relative overflow-clip lg:min-h-svh">
+          <div className={`${WIDTH} relative z-10 flex flex-col pt-32 lg:min-h-svh lg:justify-center lg:pt-24 lg:pb-16`}>
+            <div className="lg:w-1/2 lg:pr-12">
+              <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Funzionalità", href: "/features" }, { label: f.title }]} className="mb-8" />
+              <h1 className="text-4xl font-black tracking-tight text-balance md:text-5xl lg:text-6xl">{f.seoTitle}</h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">{f.longDesc}</p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <Link href="/chat" className="rounded-2xl bg-gray-950 px-7 py-3.5 font-black text-white transition-colors hover:bg-purple-700 dark:bg-white dark:text-gray-950 dark:hover:bg-purple-200">Prova gratis</Link>
+                <Link href="/#pricing" className={LINK}>Vedi i prezzi</Link>
+              </div>
+            </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight">{f.title}</h1>
-          <p className="text-lg text-gray-500 dark:text-zinc-400 mt-4 max-w-2xl mx-auto">{f.longDesc}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <AddToChromeButton />
-            <Link href="/#pricing" className="px-7 py-3.5 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-zinc-900 font-black">Vedi prezzi</Link>
-          </div>
+          <FeatureLogo act={f.act} />
         </div>
 
-        <div className="max-w-5xl mx-auto px-6 mt-12 grid gap-6 md:grid-cols-3">
-          {f.highlights.map((h, i) => {
-            const HIcon = h.icon;
-            return (
-              <div key={i} className="p-6 rounded-2xl border bg-white dark:bg-zinc-900">
-                <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 mb-4">
-                  <HIcon size={20} />
+        <div className={`${WIDTH} space-y-20 pt-16 pb-24 lg:space-y-28 lg:pt-24 lg:pb-32`}>
+          <Section title="Cosa fa">
+            <dl className={ROWS}>
+              {f.highlights.map((h) => (
+                <div key={h.title} className="py-6">
+                  <dt className="text-xl font-black tracking-tight lg:text-2xl">{h.title}</dt>
+                  <dd className="mt-2 max-w-xl leading-relaxed text-gray-600 dark:text-gray-400">{h.desc}</dd>
                 </div>
-                <h2 className="font-black">{h.title}</h2>
-                <p className="text-sm text-gray-500 mt-2">{h.desc}</p>
-              </div>
-            );
-          })}
-        </div>
+              ))}
+            </dl>
+          </Section>
 
-        <div className="max-w-4xl mx-auto px-6 mt-12">
-          <h2 className="text-xl font-black mb-4">Punti fondamentali</h2>
-          <ul className="grid gap-3">
-            {f.keyPoints.map((k, i) => (
-              <li key={i} className="flex gap-3 p-4 rounded-xl border bg-white dark:bg-zinc-900">
-                <span className="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0"><Check size={14} /></span>
-                <span className="text-sm font-medium">{k}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+          <Section title="Buono a sapersi">
+            <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+              {f.keyPoints.map((point) => (
+                <li key={point} className="flex gap-3 font-bold leading-snug">
+                  <Check size={20} strokeWidth={3} aria-hidden className="shrink-0 text-purple-600 dark:text-purple-400" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-        <div className="max-w-4xl mx-auto px-6 mt-12">
-          <h2 className="text-xl font-black mb-4 flex items-center gap-2"><HelpCircle size={20} /> Domande frequenti</h2>
-          <div className="space-y-3">
-            {f.faqs.map((faq, i) => (
-              <div key={i} className="p-5 rounded-2xl border bg-white dark:bg-zinc-900">
-                <p className="font-bold text-sm">{faq.q}</p>
-                <p className="text-sm text-gray-600 dark:text-zinc-400 mt-2">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+          <Section title="Domande frequenti">
+            <dl className={ROWS}>
+              {f.faqs.map((faq) => (
+                <div key={faq.q} className="py-6">
+                  <dt className="text-lg font-black tracking-tight">{faq.q}</dt>
+                  <dd className="mt-2 max-w-xl leading-relaxed text-gray-600 dark:text-gray-400">{faq.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
 
-        <div className="max-w-4xl mx-auto px-6 mt-12 flex flex-wrap justify-center gap-3">
-          <AddToChromeButton />
-          <Link href="/guide" className="px-7 py-3.5 rounded-2xl border border-gray-300 dark:border-zinc-700 font-black">Leggi le guide</Link>
-          <Link href="/#pricing" className="px-7 py-3.5 rounded-2xl bg-purple-600 text-white font-black">Vedi prezzi</Link>
+          <Section title="Altre funzionalità">
+            <ul className={ROWS}>
+              {others.map((other) => (
+                <li key={other.slug}>
+                  <Link href={`/features/${other.slug}`} className="block py-3.5 text-xl font-black tracking-tight text-gray-500 transition-colors hover:text-gray-900 dark:text-zinc-400 dark:hover:text-gray-100 lg:text-2xl">{other.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
         </div>
       </main>
       <Footer />

@@ -58,12 +58,12 @@ export default function Hero() {
   ];
 
   return (
-    <section ref={sectionRef} className="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-28 pb-16 md:pt-44 md:pb-20 overflow-hidden bg-white dark:bg-zinc-950" style={{ position: 'relative' }}>
+    <section ref={sectionRef} className="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-28 pb-16 md:pt-44 md:pb-20 overflow-hidden bg-white" style={{ position: 'relative' }}>
       {/* Blobs decorativi dietro la griglia */}
       <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none opacity-40">
-        <motion.div style={{ y: blob1Y }} className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-100/40 dark:bg-purple-900/18 rounded-full blur-[140px] animate-pulse" />
-        <motion.div style={{ y: blob2Y }} className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-red-50/40 dark:bg-red-900/16 rounded-full blur-[120px]" />
-        <motion.div style={{ y: blob3Y }} className="absolute top-[20%] right-[15%] w-[30%] h-[30%] bg-blue-50/30 dark:bg-blue-900/14 rounded-full blur-[100px]" />
+        <motion.div style={{ y: blob1Y }} className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-100/40 rounded-full blur-[140px] animate-pulse" />
+        <motion.div style={{ y: blob2Y }} className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-red-50/40 rounded-full blur-[120px]" />
+        <motion.div style={{ y: blob3Y }} className="absolute top-[20%] right-[15%] w-[30%] h-[30%] bg-blue-50/30 rounded-full blur-[100px]" />
       </div>
 
       <motion.div
@@ -75,7 +75,7 @@ export default function Hero() {
         {/* Title */}
         <motion.h1
           variants={itemVariants}
-          className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.1] text-gray-900 dark:text-gray-100 tracking-tight"
+          className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.1] text-gray-900 tracking-tight"
         >
           Smettila di rincorrere il tempo.{" "}
           <span className="relative inline-block">
@@ -85,7 +85,7 @@ export default function Hero() {
 
           </span>
           <br />
-          <span className="text-gray-900 dark:text-gray-100">
+          <span className="text-gray-900">
             in pochi{" "}
             <span className="inline-block px-4 -mx-2 italic text-glow-pulse py-1">
               semplici secondi
@@ -96,7 +96,7 @@ export default function Hero() {
         {/* Subtitle */}
         <motion.p
           variants={itemVariants}
-          className="mt-8 text-xl md:text-2xl text-gray-900 dark:text-gray-100 max-w-3xl leading-relaxed font-bold tracking-tight"
+          className="mt-8 text-xl md:text-2xl text-gray-900 max-w-3xl leading-relaxed font-bold tracking-tight"
         >
           Per <u>chi studia dai video</u>. Incolla il link di una lezione su YouTube: Resumari la trascrive e ti
           dà i <u>concetti chiave</u> in italiano, con il <u>minuto esatto</u> in cui se ne parla. Funziona anche con i <u>PDF</u>.
@@ -109,7 +109,7 @@ export default function Hero() {
         >
           <Link
             href="/chat"
-            className="group flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gray-950 dark:bg-black text-white font-black text-base transition-all transform hover:-translate-y-1 hover:shadow-2xl active:scale-95 shadow-xl shadow-gray-950/20"
+            className="group flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gray-950 text-white font-black text-base transition-all transform hover:-translate-y-1 hover:shadow-2xl active:scale-95 shadow-xl shadow-gray-950/20"
           >
             Prova Gratis
             <ArrowRight
@@ -132,11 +132,11 @@ export default function Hero() {
 
         <motion.ul
           variants={itemVariants}
-          className="mt-10 flex flex-col gap-x-8 gap-y-2 text-base font-bold text-gray-900 dark:text-gray-100 sm:flex-row sm:flex-wrap sm:justify-center"
+          className="mt-10 flex flex-col gap-x-8 gap-y-2 text-base font-bold text-gray-900 sm:flex-row sm:flex-wrap sm:justify-center"
         >
           {[`I primi ${FREE_VIDEOS} video sono gratis`, "Nessuna carta di credito", "Demo senza registrazione"].map((fact) => (
             <li key={fact} className="flex items-center gap-2">
-              <Check size={18} strokeWidth={3} aria-hidden className="shrink-0 text-purple-600 dark:text-purple-400" />
+              <Check size={18} strokeWidth={3} aria-hidden className="shrink-0 text-purple-600" />
               {fact}
             </li>
           ))}
@@ -175,7 +175,7 @@ export default function Hero() {
                 {[...row, ...row, ...row].map((vid, i) => (
                   <div
                     key={`${rowIdx}-${i}-${vid}`}
-                    className="shrink-0 w-[180px] md:w-[220px] lg:w-[244px] aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-zinc-800 shadow-md ring-1 ring-black/10 dark:ring-white/10 opacity-95"
+                    className="shrink-0 w-[180px] md:w-[220px] lg:w-[244px] aspect-video rounded-lg overflow-hidden bg-gray-100 shadow-md ring-1 ring-black/10 opacity-95"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -193,7 +193,7 @@ export default function Hero() {
           })}
         </div>
         {/* Velo coprente per leggibilità delle scritte sopra la griglia */}
-        <div className="absolute inset-0 bg-white/75 dark:bg-zinc-950/70 backdrop-blur-[0.5px]" />
+        <div className="absolute inset-0 bg-white/75 backdrop-blur-[0.5px]" />
       </div>
     </section>
   );

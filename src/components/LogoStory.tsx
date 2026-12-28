@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FEATURE_SLUGS } from "@/lib/features-detail";
+import { featureDetails } from "@/lib/features-detail";
 import Logo3D from "./logo3d/Logo3D";
 import type { Act } from "./logo3d/acts";
 import { pathAt, type Span } from "./logo3d/path";
@@ -22,40 +22,6 @@ const steps: { act: Act; title: string; description: string }[] = [
     act: "keypoints",
     title: "Hai i punti chiave",
     description: "Leggi il riassunto in italiano. Se un punto ti interessa, tocca il minuto e il video parte da lì.",
-  },
-];
-
-// Stesso ordine di FEATURE_SLUGS, da cui arrivano i link alle pagine di dettaglio.
-const features: { act: Act; title: string; description: string }[] = [
-  {
-    act: "video",
-    title: "Video YouTube",
-    description: "Ottieni un riassunto chiaro, con i minuti che ti portano al momento esatto del video.",
-  },
-  {
-    act: "files",
-    title: "File e foto",
-    description: "Carica un PDF o un file TXT, oppure allega un'immagine in chat: Resumari ne estrae le informazioni chiave.",
-  },
-  {
-    act: "agent",
-    title: "Agente AI",
-    description: "Fai domande sul contenuto e approfondisci solo i passaggi che ti servono.",
-  },
-  {
-    act: "custom",
-    title: "Riassunti su misura",
-    description: "Scegli lunghezza, livello di dettaglio e argomento su cui concentrarti.",
-  },
-  {
-    act: "languages",
-    title: "Altre lingue",
-    description: "Fai domande in italiano su video in altre lingue e chiedi il riassunto nella lingua che preferisci.",
-  },
-  {
-    act: "export",
-    title: "Esportazione",
-    description: "Salva le conversazioni in TXT, JSON o Markdown, anche direttamente in una cartella del computer.",
   },
 ];
 
@@ -105,12 +71,12 @@ export default function LogoStory() {
   const inFeatures = scene >= steps.length;
 
   return (
-    <div className="relative w-full bg-white text-gray-900 dark:bg-zinc-950 dark:text-gray-100">
+    <div className="relative w-full bg-white text-gray-900">
       {/* Sul telefono la scena sta sopra i testi; dal desktop occupa tutto lo schermo, dietro di loro. */}
       <div className="max-lg:contents lg:absolute lg:inset-0">
-        <div className="pointer-events-none sticky top-0 z-10 h-[50svh] overflow-hidden bg-white pt-20 dark:bg-zinc-950 lg:h-svh lg:pt-0">
+        <div className="pointer-events-none sticky top-0 z-10 h-[50svh] overflow-hidden bg-white pt-20 lg:h-svh lg:pt-0">
           <Logo3D
-            act={inFeatures ? features[selected].act : steps[scene].act}
+            act={inFeatures ? featureDetails[selected].act : steps[scene].act}
             track={track}
             side={scene % 2 === 0 ? "right" : "left"}
             className="h-full"
@@ -133,17 +99,17 @@ export default function LogoStory() {
                   <div data-scene className="grid grid-cols-[2.5rem_1fr] lg:grid-cols-[3.5rem_1fr]">
                     <span
                       aria-hidden
-                      className={`text-3xl font-black tabular-nums transition-colors duration-500 lg:text-4xl ${scene === index ? "text-purple-600 dark:text-purple-400" : "text-gray-400 dark:text-zinc-600"}`}
+                      className={`text-3xl font-black tabular-nums transition-colors duration-500 lg:text-4xl ${scene === index ? "text-purple-600" : "text-gray-400"}`}
                     >
                       {index + 1}
                     </span>
                     <div>
                       <h3
-                        className={`text-3xl font-black tracking-tight transition-colors duration-500 lg:text-4xl ${scene === index ? "" : "text-gray-500 dark:text-zinc-500"}`}
+                        className={`text-3xl font-black tracking-tight transition-colors duration-500 lg:text-4xl ${scene === index ? "" : "text-gray-500"}`}
                       >
                         {step.title}
                       </h3>
-                      <p className="mt-3 max-w-md text-lg leading-relaxed text-gray-600 dark:text-gray-400">{step.description}</p>
+                      <p className="mt-3 max-w-md text-lg leading-relaxed text-gray-600">{step.description}</p>
                     </div>
                   </div>
                 </li>
@@ -161,17 +127,17 @@ export default function LogoStory() {
                 Cosa puoi farci
               </h2>
               <ul className="mt-6 lg:mt-8">
-                {features.map((feature, index) => {
+                {featureDetails.map((feature, index) => {
                   const open = selected === index;
                   return (
-                    <li key={feature.act} className="border-t border-gray-200 dark:border-zinc-800 last:border-b">
+                    <li key={feature.act} className="border-t border-gray-200 last:border-b">
                       <h3>
                         <button
                           type="button"
                           aria-expanded={open}
                           aria-controls={`feature-${feature.act}`}
                           onClick={() => select(index)}
-                          className={`w-full cursor-pointer py-3.5 text-left text-xl font-black tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 dark:focus-visible:outline-purple-400 lg:text-2xl ${open ? "" : "text-gray-500 hover:text-gray-900 dark:text-zinc-500 dark:hover:text-gray-100"}`}
+                          className={`w-full cursor-pointer py-3.5 text-left text-xl font-black tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 lg:text-2xl ${open ? "" : "text-gray-500 hover:text-gray-900"}`}
                         >
                           {feature.title}
                         </button>
@@ -182,10 +148,10 @@ export default function LogoStory() {
                         className={`grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"}`}
                       >
                         <div className="overflow-hidden">
-                          <p className="max-w-md leading-relaxed text-gray-600 dark:text-gray-400">{feature.description}</p>
+                          <p className="max-w-md leading-relaxed text-gray-600">{feature.shortDesc}</p>
                           <Link
-                            href={`/features/${FEATURE_SLUGS[index]}`}
-                            className="mt-2 mb-5 inline-block py-1 font-bold text-purple-700 underline decoration-purple-300 dark:text-purple-300 dark:decoration-purple-700 underline-offset-4 hover:decoration-current"
+                            href={`/features/${feature.slug}`}
+                            className="mt-2 mb-5 inline-block py-1 font-bold text-purple-700 underline decoration-purple-300 underline-offset-4 hover:decoration-current"
                           >
                             Vedi i dettagli<span className="sr-only"> su {feature.title}</span>
                           </Link>

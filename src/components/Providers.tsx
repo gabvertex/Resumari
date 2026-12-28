@@ -2,6 +2,7 @@
 
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
+import { usePathname } from "next/navigation";
 import { LanguageProvider } from "./LanguageContext";
 import { ToastProvider } from "./ToastProvider";
 import { restoreSession } from "@/lib/session";
@@ -19,6 +20,8 @@ function SessionSync() {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
   return (
     <SessionProvider>
       <SessionSync />
@@ -26,6 +29,8 @@ export function Providers({ children }: { children: ReactNode }) {
         attribute="class"
         defaultTheme="light"
         enableSystem
+        // La landing è solo chiara; altrove vale la scelta fatta in Impostazioni.
+        forcedTheme={pathname === "/" ? "light" : undefined}
         disableTransitionOnChange
       >
         <LanguageProvider>

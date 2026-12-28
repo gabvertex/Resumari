@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { canvasTexture, pause, puff, roundedRect, roundedShape, type Clay } from "./helpers";
+import { canvasTexture, pause, puff, roundedRect, roundedShape } from "./helpers";
 
 /** Le scene del logo: i tre passi di "Come funziona" e le sei funzionalità. */
 export type Act =
@@ -9,7 +9,9 @@ export type Act =
 /** Quadratino (la prima) e righe del foglio. `left` è il bordo da cui si allungano. */
 export interface Line {
   group: THREE.Group;
-  material: THREE.MeshStandardMaterial;
+  material: THREE.MeshBasicMaterial;
+  /** La luce che sparge sul vetro. */
+  glow: THREE.MeshBasicMaterial;
   /** 0 spenta, da 1 in su accesa. */
   light: number;
   width: number;
@@ -22,7 +24,7 @@ interface Pose {
   y: number;
   z: number;
   scale: number;
-  /** 0 assente, 1 presente: i pezzi si gonfiano e si sgonfiano, non sfumano. */
+  /** 0 assente, 1 presente: i pezzi crescono e rimpiccioliscono, non sfumano. */
   shown: number;
   /** Rotazione sull'asse orizzontale: serve a capovolgere le frasi tradotte. */
   turn: number;
@@ -43,15 +45,37 @@ interface LinePose {
 
 const PX = 220; // pixel di texture per unità di scena
 const FONT = "Inter, sans-serif";
-const OFF = new THREE.Color("#a878f5");
-const ON = new THREE.Color("#fdeeff");
+const OFF = new THREE.Color("#4a3a6b");
+const ON = new THREE.Color("#ffffff");
 const pose = (x: number, y: number, z: number, scale = 1, shown = 1, turn = 0): Pose => ({ x, y, z, scale, shown, turn });
 
 type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 
+const LIGHT = "#f6edff";
+const LILAC = "#c79bff";
+const VIOLET = "#7c3aed";
+
 function fill(ctx: CanvasRenderingContext2D, w: number, h: number, color: string) {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, w, h);
+}
+
+// Vetro nero con il bordo acceso, come il logo.
+function pane(ctx: CanvasRenderingContext2D, w: number, h: number, radii: number[]) {
+  fill(ctx, w, h, "#0b0713");
+  const line = ctx.createLinearGradient(0, 0, w, h);
+  line.addColorStop(0, "#fff");
+  line.addColorStop(0.4, LILAC);
+  line.addColorStop(1, "#8b2cf5");
+  ctx.save();
+  ctx.strokeStyle = line;
+  ctx.shadowColor = "#8b2cf5";
+  ctx.shadowBlur = 16;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.roundRect(3, 3, w - 6, h - 6, radii.map((r) => r * PX));
+  ctx.stroke();
+  ctx.restore();
 }
 
 function bars(ctx: CanvasRenderingContext2D, color: string, x: number, y: number, step: number, thick: number, lengths: number[]) {
@@ -80,68 +104,68 @@ function triangle(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
   ctx.fill();
 }
 
-// Una lezione alla lavagna: assi, curva, tasto play.
+// Una lezione: assi, curva, tasto play.
 const drawVideo: Draw = (ctx, w, h) => {
-  fill(ctx, w, h, "#ff4668");
-  ctx.strokeStyle = "rgba(255,255,255,0.6)";
-  ctx.lineWidth = 9;
   ctx.lineCap = "round";
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "rgba(199,155,255,0.45)";
   ctx.beginPath();
   ctx.moveTo(w * 0.13, h * 0.18);
-  ctx.lineTo(w * 0.13, h * 0.72);
-  ctx.lineTo(w * 0.87, h * 0.72);
-  ctx.moveTo(w * 0.18, h * 0.64);
-  ctx.bezierCurveTo(w * 0.45, h * 0.62, w * 0.6, h * 0.48, w * 0.83, h * 0.2);
+  ctx.lineTo(w * 0.13, h * 0.7);
+  ctx.lineTo(w * 0.87, h * 0.7);
   ctx.stroke();
-  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = LILAC;
   ctx.beginPath();
-  ctx.arc(w / 2, h * 0.46, h * 0.19, 0, Math.PI * 2);
+  ctx.moveTo(w * 0.18, h * 0.62);
+  ctx.bezierCurveTo(w * 0.45, h * 0.6, w * 0.6, h * 0.46, w * 0.83, h * 0.2);
+  ctx.stroke();
+  ctx.fillStyle = LIGHT;
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.45, h * 0.18, 0, Math.PI * 2);
   ctx.fill();
-  triangle(ctx, w / 2, h * 0.46, h * 0.17, "#e11d48");
-  bars(ctx, "rgba(120,0,30,0.35)", w * 0.09, h * 0.82, 0, 16, [w * 0.82]);
+  triangle(ctx, w / 2, h * 0.45, h * 0.16, "#3b0d8c");
+  bars(ctx, "rgba(199,155,255,0.3)", w * 0.09, h * 0.82, 0, 14, [w * 0.82]);
 };
 
 const drawTime = (time: string): Draw => (ctx, w, h) => {
-  fill(ctx, w, h, "#fdf4ff");
-  triangle(ctx, h * 0.6, h / 2, h * 0.3, "#ff4668");
-  centered(ctx, time, w * 0.6, h / 2, h * 0.52, "#3b0d8c");
+  triangle(ctx, h * 0.6, h / 2, h * 0.28, LILAC);
+  centered(ctx, time, w * 0.6, h / 2, h * 0.5, LIGHT);
 };
 
-const drawText = (text: string, color: string, ink: string, size: number): Draw => (ctx, w, h) => {
-  fill(ctx, w, h, color);
-  centered(ctx, text, w / 2, h / 2, h * size, ink);
-};
+const drawText = (text: string, size: number, color = LIGHT): Draw => (ctx, w, h) => centered(ctx, text, w / 2, h / 2, h * size, color);
+
+const drawDot: Draw = (ctx, w, h) => fill(ctx, w, h, "#e9b8ff");
 
 const drawPdf: Draw = (ctx, w, h) => {
-  fill(ctx, w, h, "#fdf4ff");
-  centered(ctx, "PDF", w / 2, h * 0.28, h * 0.21, "#e11d48");
-  bars(ctx, "#cbb2f2", w * 0.16, h * 0.5, h * 0.13, 18, [w * 0.68, w * 0.68, w * 0.42]);
+  centered(ctx, "PDF", w / 2, h * 0.28, h * 0.2, LIGHT);
+  bars(ctx, VIOLET, w * 0.16, h * 0.5, h * 0.13, 16, [w * 0.68, w * 0.68, w * 0.42]);
 };
 
 const drawPhoto: Draw = (ctx, w, h) => {
-  fill(ctx, w, h, "#fdf4ff");
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(w * 0.1, h * 0.12, w * 0.8, h * 0.76, 26);
+  ctx.roundRect(w * 0.09, h * 0.11, w * 0.82, h * 0.78, 22);
   ctx.clip();
-  fill(ctx, w, h, "#bfe3ff");
-  ctx.fillStyle = "#ffc83d";
+  fill(ctx, w, h, "#2a1450");
+  ctx.fillStyle = LIGHT;
   ctx.beginPath();
-  ctx.arc(w * 0.7, h * 0.34, h * 0.11, 0, Math.PI * 2);
+  ctx.arc(w * 0.7, h * 0.34, h * 0.09, 0, Math.PI * 2);
   ctx.fill();
-  for (const [color, x, y, r] of [["#a878f5", 0.72, 1.1, 0.42], ["#6d28d9", 0.3, 1.12, 0.5]] as const) {
+  // Due montagne.
+  for (const [color, x, y, r] of [[VIOLET, 0.68, 0.5, 0.42], ["#a86bff", 0.33, 0.38, 0.45]] as const) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(w * x, h * y, h * r * 1.2, 0, Math.PI * 2);
+    ctx.moveTo(w * (x - r), h);
+    ctx.lineTo(w * x, h * y);
+    ctx.lineTo(w * (x + r), h);
     ctx.fill();
   }
   ctx.restore();
 };
 
 const drawFile = (name: string): Draw => (ctx, w, h) => {
-  fill(ctx, w, h, "#fdf4ff");
-  centered(ctx, name, w / 2, h * 0.3, w * 0.25, "#5b21b6");
-  bars(ctx, "#b78cf7", w * 0.17, h * 0.53, h * 0.12, 18, [w * 0.66, w * 0.66, w * 0.4]);
+  centered(ctx, name, w / 2, h * 0.3, w * 0.24, LIGHT);
+  bars(ctx, VIOLET, w * 0.17, h * 0.53, h * 0.12, 16, [w * 0.66, w * 0.66, w * 0.4]);
 };
 
 const TIMES = ["0:42", "3:15", "7:08", "12:30"];
@@ -153,26 +177,32 @@ const PHRASES = [
 ];
 const FILES = ["TXT", "JSON", "MD"];
 
-export async function createActs(logo: THREE.Group, lines: Line[], clay: Clay) {
+export async function createActs(logo: THREE.Group, lines: Line[]) {
   const cards: Card[] = [];
 
-  // Ogni pezzo è un mattoncino di plastilina con il disegno sulla faccia.
+  // Ogni pezzo è una lastrina di vetro nero con il disegno acceso sulla faccia.
   const addCard = (w: number, h: number, rest: Pose, draw: Draw, look: { radius?: number; back?: Draw; tail?: "left" | "right" } = {}) => {
-    const { radius = 0.2, back, tail } = look;
+    const { radius = 0.1, back, tail } = look;
+    // Il fumetto ha un angolo a punta: sagoma e bordo disegnato devono usare gli stessi raggi.
+    const lowLeft = tail === "left" ? 0.05 : radius;
+    const lowRight = tail === "right" ? 0.05 : radius;
     const shape = tail
       ? roundedShape([
-        [-w / 2, -h / 2, tail === "left" ? 0.05 : radius], [w / 2, -h / 2, tail === "right" ? 0.05 : radius],
+        [-w / 2, -h / 2, lowLeft], [w / 2, -h / 2, lowRight],
         [w / 2, h / 2, radius], [-w / 2, h / 2, radius],
       ])
       : roundedRect(w, h, radius);
     const object = new THREE.Group();
     for (const paint of back ? [draw, back] : [draw]) {
-      const map = canvasTexture(Math.round(w * PX), Math.round(h * PX), (ctx) => paint(ctx, ctx.canvas.width, ctx.canvas.height));
+      const map = canvasTexture(Math.round(w * PX), Math.round(h * PX), (ctx) => {
+        const { width, height } = ctx.canvas;
+        pane(ctx, width, height, [radius, radius, lowRight, lowLeft]);
+        paint(ctx, width, height);
+      });
       // Le coordinate del disegno sono in unità di scena, con lo zero al centro.
       map.repeat.set(1 / w, 1 / h);
       map.offset.setScalar(0.5);
-      const mesh = new THREE.Mesh(puff(shape, 0.13, { power: 7, back: !back, plainBack: true }), clay.material({ map }));
-      mesh.castShadow = mesh.receiveShadow = true;
+      const mesh = new THREE.Mesh(puff(shape, 0.05, { back: !back, plainBack: true }), new THREE.MeshStandardMaterial({ color: "#000", emissive: "#fff", emissiveMap: map, roughness: 0.25 }));
       if (paint === back) mesh.rotation.x = Math.PI;
       object.add(mesh);
     }
@@ -185,26 +215,26 @@ export async function createActs(logo: THREE.Group, lines: Line[], clay: Clay) {
 
   const lineEnd = (i: number) => lines[i].left + lines[i].width;
   const video = addCard(2.5, 1.5, pose(1.5, 1.7, 2.2, 0.8), drawVideo);
-  const times = TIMES.map((time, i) => addCard(0.82, 0.32, pose(lineEnd(i + 1), lines[i + 1].y, 0.2, 0.6), drawTime(time), { radius: 0.16 }));
+  const times = TIMES.map((time, i) => addCard(0.82, 0.32, pose(lineEnd(i + 1), lines[i + 1].y, 0.2, 0.6), drawTime(time), { radius: 0.08 }));
   await pause();
-  const dots = [0, 1, 2].map((i) => addCard(0.27, 0.27, pose(-1.05, 0.45 - i * 0.55, 0.15, 0.3), drawText("", "#ff7ac8", "", 0), { radius: 0.13 }));
+  const dots = [0, 1, 2].map((i) => addCard(0.27, 0.27, pose(-1.05, 0.45 - i * 0.55, 0.15, 0.3), drawDot, { radius: 0.06 }));
   await pause();
   const pdf = addCard(1.15, 1.5, pose(-2.4, -0.3, 1.4), drawPdf);
   const photo = addCard(1.5, 1.15, pose(2.2, 0.5, 1.4), drawPhoto);
   await pause();
-  const question = addCard(2.3, 0.72, pose(1.2, 1.5, 0.2, 0.1), drawText("Qual è il punto?", "#fdf4ff", "#3b0d8c", 0.38), { radius: 0.3, tail: "right" });
-  const answer = addCard(2.6, 0.72, pose(1.2, 1.5, 0.2, 0.1), drawText("Lo spiega al 3:15", "#3b0d8c", "#fff", 0.38), { radius: 0.3, tail: "left" });
+  const question = addCard(2.3, 0.72, pose(1.2, 1.5, 0.2, 0.1), drawText("Qual è il punto?", 0.36), { radius: 0.2, tail: "right" });
+  const answer = addCard(2.6, 0.72, pose(1.2, 1.5, 0.2, 0.1), drawText("Lo spiega al 3:15", 0.36), { radius: 0.2, tail: "left" });
   await pause();
-  const lengths = LENGTHS.map((name) => addCard(1.35, 0.44, pose(-0.5, -1.25, 0.2, 0.8), drawText(name, "#fdf4ff", "#5b21b6", 0.48), { radius: 0.22 }));
+  const lengths = LENGTHS.map((name) => addCard(1.35, 0.44, pose(-0.5, -1.25, 0.2, 0.8), drawText(name, 0.46), { radius: 0.1 }));
   await pause();
   const phrases = PHRASES.map(([from, to], i) =>
-    addCard(2.65, 0.5, pose(-0.05, 0.38 - i * 0.6, 0.15, 0.9), drawText(from, "#5b21b6", "#eadcff", 0.42), { back: drawText(to, "#fdf4ff", "#5b21b6", 0.42) }));
+    addCard(2.65, 0.5, pose(-0.05, 0.38 - i * 0.6, 0.15, 0.9), drawText(from, 0.42, LILAC), { back: drawText(to, 0.42) }));
   await pause();
   const files = FILES.map((name) => addCard(1.2, 1.5, pose(0, -0.2, 0.15, 0.3), drawFile(name)));
 
   await pause();
   // Il minuto scelto nella barra del video.
-  const progress = new THREE.Mesh(puff(roundedRect(1, 0.09, 0.045), 0.05).translate(0.5, 0, 0), clay.material({ color: "#fff" }));
+  const progress = new THREE.Mesh(puff(roundedRect(1, 0.09, 0.045), 0.03).translate(0.5, 0, 0), new THREE.MeshBasicMaterial({ color: LIGHT }));
   progress.position.set(-1.02, -0.51, 0.1);
   video.object.add(progress);
 
@@ -282,7 +312,7 @@ export async function createActs(logo: THREE.Group, lines: Line[], clay: Clay) {
       line.forEach((l) => (l.light = 0.45));
       files.forEach((card, i) => {
         const side = i - 1;
-        if (p > 0.3 + i * 0.22 && p < 5.4) go(card, pose(0.1 + side * 1.4, side ? -0.75 : -0.95, side ? 0.8 : 1));
+        if (p > 0.3 + i * 0.22 && p < 5.4) go(card, pose(0.35 + side * 1.3, side ? -0.75 : -0.95, side ? 0.8 : 1));
       });
     },
   };
@@ -325,6 +355,7 @@ export async function createActs(logo: THREE.Group, lines: Line[], clay: Clay) {
         l.group.position.x = l.left + shift + (l.width * length) / 2;
         l.light = damp(l.light, to.light, 8, delta);
         l.material.color.lerpColors(OFF, ON, Math.min(1, l.light));
+      l.glow.opacity = Math.min(1, l.light * 0.55);
       });
       return act === "keypoints" ? Math.exp(-(time % 5) * 1.3) : 0;
     },

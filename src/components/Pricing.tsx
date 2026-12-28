@@ -165,7 +165,7 @@ export default function Pricing() {
 
   return (
     <section
-      className="py-16 px-6 relative overflow-hidden bg-white dark:bg-zinc-950"
+      className="py-16 px-6 relative overflow-hidden bg-white"
       id="pricing"
     >
       {/* Background Decorative Elements */}
@@ -178,7 +178,7 @@ export default function Pricing() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-3xl md:text-5xl font-black text-gray-900 dark:text-gray-100 mb-6 tracking-tight"
+          className="text-3xl md:text-5xl font-black text-gray-900 mb-6 tracking-tight"
         >
           Scegli il tuo{" "}
           <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-600 to-red-600">
@@ -190,33 +190,33 @@ export default function Pricing() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1 }}
-          className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto font-medium mb-4"
+          className="text-lg text-gray-600 max-w-2xl mx-auto font-medium mb-4"
         >
           Tutte le funzioni in ogni piano: scegli solo quanti crediti ti servono
           ogni mese.
         </motion.p>
-        <p className="text-sm text-gray-500 dark:text-gray-400 max-w-2xl mx-auto font-medium mb-10">
+        <p className="text-sm text-gray-500 max-w-2xl mx-auto font-medium mb-10">
           Una trascrizione costa {CREDIT_COSTS.transcription} credito, ogni risposta in chat{" "}
           {CREDIT_COSTS.chat}: riassumere un video ne costa {CREDITS_PER_SUMMARY}. Via API e MCP una
           trascrizione ne costa {CREDIT_COSTS.transcriptionApi}.
         </p>
 
         <div className="flex items-center justify-center gap-4 mb-12">
-          <span className={`text-sm font-bold transition-colors ${billingCycle === "monthly" ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-zinc-500"}`}>
+          <span className={`text-sm font-bold transition-colors ${billingCycle === "monthly" ? "text-gray-900" : "text-gray-400"}`}>
             Mensile
           </span>
           <button
             onClick={() => setBillingCycle(prev => prev === "monthly" ? "annual" : "monthly")}
             aria-label="Pagamento annuale"
             aria-pressed={billingCycle === "annual"}
-            className="relative w-14 h-7 rounded-full bg-gray-200 dark:bg-zinc-800 transition-colors focus:outline-none"
+            className="relative w-14 h-7 rounded-full bg-gray-200 transition-colors focus:outline-none"
           >
             <motion.div
               animate={{ x: billingCycle === "monthly" ? 2 : 28 }}
-              className="absolute top-1 left-0 w-5 h-5 bg-white dark:bg-zinc-100 rounded-full shadow-sm"
+              className="absolute top-1 left-0 w-5 h-5 bg-white rounded-full shadow-sm"
             />
           </button>
-          <span className={`text-sm font-bold transition-colors ${billingCycle === "annual" ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-zinc-500"}`}>
+          <span className={`text-sm font-bold transition-colors ${billingCycle === "annual" ? "text-gray-900" : "text-gray-400"}`}>
             Annuale <span className="text-green-500 ml-1">-{ANNUAL_DISCOUNT}%</span>
           </span>
         </div>
@@ -234,8 +234,8 @@ export default function Pricing() {
               transition={{ delay: index * 0.1 }}
               className={`relative flex flex-col p-6 rounded-2xl transition-all duration-500 h-full ${
                 plan.popular
-                  ? "bg-white dark:bg-zinc-900 border-2 border-purple-600 scale-105 z-10 py-8"
-                  : "bg-gray-50/50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-600 hover:bg-white dark:hover:bg-zinc-800 shadow-sm hover:shadow-xl"
+                  ? "bg-white border-2 border-purple-600 scale-105 z-10 py-8"
+                  : "bg-gray-50/50 border border-gray-200 hover:border-gray-300 hover:bg-white shadow-sm hover:shadow-xl"
               }`}
             >
               {plan.badge && (
@@ -257,11 +257,11 @@ export default function Pricing() {
                   <Icon size={20} strokeWidth={2.5} />
                 </div>
 
-                <h3 className="text-lg font-black text-gray-900 dark:text-gray-100 mb-1">
+                <h3 className="text-lg font-black text-gray-900 mb-1">
                   {plan.name}
                 </h3>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-4xl font-black text-gray-900 dark:text-gray-100 tracking-tighter">
+                  <span className="text-4xl font-black text-gray-900 tracking-tighter">
                     {billingCycle === "monthly"
                       ? (plan.priceMonthly === "0" ? "Gratis" : `€${plan.priceMonthly}`)
                       : (plan.priceAnnual === "0" ? "Gratis" : `€${plan.priceAnnual}`)}
@@ -274,19 +274,19 @@ export default function Pricing() {
                 </div>
               </div>
 
-              <div className="h-px w-full bg-gray-100 dark:bg-zinc-800 mb-6" />
+              <div className="h-px w-full bg-gray-100 mb-6" />
 
               <ul className="space-y-3 mb-8 grow">
                 {plan.features.map((feature) => (
                   <li
                     key={feature}
-                    className="flex items-start gap-3 text-gray-700 dark:text-gray-300 text-[13px] font-semibold leading-tight"
+                    className="flex items-start gap-3 text-gray-700 text-[13px] font-semibold leading-tight"
                   >
                     <div
                       className={`mt-0.5 shrink-0 w-4 h-4 rounded-full flex items-center justify-center ${
                         plan.popular
                           ? "bg-purple-600 text-white"
-                          : "bg-gray-200 dark:bg-zinc-700 text-gray-500 dark:text-gray-400"
+                          : "bg-gray-200 text-gray-500"
                       }`}
                     >
                       <Check size={10} strokeWidth={4} />
@@ -300,7 +300,7 @@ export default function Pricing() {
                 <button
                   onClick={() => router.push("/chat")}
                   className="group relative px-1 py-1 rounded-4xl bg-linear-to-r from-purple-600 to-red-600 hover:scale-[1.02] transition-all shadow-lg shadow-purple-500/25 cursor-pointer w-full">
-                  <span className="block px-7 py-2 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-bold rounded-[1.8rem] transition-colors group-hover:bg-gray-50 dark:group-hover:bg-zinc-900">
+                  <span className="block px-7 py-2 bg-white text-gray-900 text-sm font-bold rounded-[1.8rem] transition-colors group-hover:bg-gray-50">
                     {plan.buttonText}
                   </span>
                 </button>
@@ -309,7 +309,7 @@ export default function Pricing() {
                   onClick={() => handleCheckout(plan.planType)}
                   className="group relative px-1 py-1 rounded-4xl bg-linear-to-r from-purple-600 to-red-600 hover:scale-[1.02] transition-all shadow-lg shadow-purple-500/25 cursor-pointer w-full"
                 >
-                  <span className="block px-7 py-2 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-bold rounded-[1.8rem] transition-colors group-hover:bg-gray-50 dark:group-hover:bg-zinc-900">
+                  <span className="block px-7 py-2 bg-white text-gray-900 text-sm font-bold rounded-[1.8rem] transition-colors group-hover:bg-gray-50">
                     {plan.buttonText}
                   </span>
                 </button>
@@ -320,7 +320,7 @@ export default function Pricing() {
       </div>
 
       <div className="mt-12 text-center">
-        <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">
+        <p className="text-gray-500 text-sm font-medium">
           Hai bisogno di un piano personalizzato?{" "}
           <Link href="/support" className="text-purple-600 font-bold hover:underline">
             Parla con noi

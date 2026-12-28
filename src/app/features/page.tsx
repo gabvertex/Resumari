@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import AddToChromeButton from "@/components/AddToChromeButton";
+import Breadcrumb from "@/components/Breadcrumb";
+import FeatureLogo from "@/components/logo3d/FeatureLogo";
 import { pageMetadata } from "@/lib/seo";
 import { featureDetails } from "@/lib/features-detail";
 
@@ -14,26 +15,26 @@ export const metadata = pageMetadata({
 
 export default function FeaturesIndex() {
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950">
+    <div className="min-h-screen bg-white text-gray-900 dark:bg-zinc-950 dark:text-gray-100">
       <Navbar />
-      <main className="pt-28 pb-16 px-6">
-        <div className="max-w-7xl mx-auto text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-black tracking-tight">Tutte le funzionalità</h1>
-          <p className="text-gray-500 mt-3 max-w-2xl mx-auto">Scegli una funzionalità per vedere descrizione, casi d&apos;uso e FAQ.</p>
-          <div className="mt-6 flex justify-center gap-3">
-            <AddToChromeButton />
-            <Link href="/#pricing" className="px-7 py-3.5 rounded-2xl bg-purple-600 text-white font-black">Vedi prezzi</Link>
+      <main className="relative overflow-clip">
+        <div className="relative z-10 mx-auto max-w-7xl px-6 pt-32 min-[1920px]:max-w-[1680px] lg:pb-24">
+          <div className="lg:w-1/2 lg:pr-12">
+            <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Funzionalità" }]} className="mb-8" />
+            <h1 className="text-4xl font-black tracking-tight text-balance md:text-5xl lg:text-6xl">Cosa puoi fare con Resumari</h1>
+            <ul className="mt-10 divide-y divide-gray-200 border-y border-gray-200 dark:divide-zinc-800 dark:border-zinc-800">
+              {featureDetails.map((f) => (
+                <li key={f.slug}>
+                  <Link href={`/features/${f.slug}`} className="group block py-5">
+                    <h2 className="text-xl font-black tracking-tight transition-colors group-hover:text-purple-700 dark:group-hover:text-purple-300 lg:text-2xl">{f.title}</h2>
+                    <p className="mt-1.5 max-w-md leading-relaxed text-gray-600 dark:text-gray-400">{f.shortDesc}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {featureDetails.map((f) => (
-            <Link key={f.slug} href={`/features/${f.slug}`} className="p-6 rounded-2xl border bg-white dark:bg-zinc-900 hover:border-purple-300 hover:shadow-xl transition-all">
-              <h2 className="font-black text-lg">{f.title}</h2>
-              <p className="text-sm text-gray-500 mt-2">{f.shortDesc}</p>
-              <span className="inline-block mt-4 text-sm font-bold text-purple-600">Scopri →</span>
-            </Link>
-          ))}
-        </div>
+        <FeatureLogo />
       </main>
       <Footer />
     </div>

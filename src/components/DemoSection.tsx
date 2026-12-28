@@ -553,14 +553,14 @@ export default function DemoSection() {
       <div className="max-w-[1100px] lg:max-w-[1160px] xl:max-w-[1280px] min-[1920px]:max-w-[1680px] min-[2560px]:max-w-[1920px] mx-auto relative">
         <div className="text-center mb-5 md:mb-6 min-[1920px]:mb-10">
           <div className="w-16 h-1 bg-gradient-to-r from-purple-600 to-red-500 rounded-full mb-4 mx-auto" />
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider">
             <Sparkles size={14} />
             Prova Gratuita
           </span>
-          <h2 className="text-3xl md:text-4xl min-[1920px]:text-5xl font-black text-gray-900 dark:text-gray-100 mt-4 mb-2 tracking-tight">
+          <h2 className="text-3xl md:text-4xl min-[1920px]:text-5xl font-black text-gray-900 mt-4 mb-2 tracking-tight">
             Chat con un canale YouTube
           </h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base min-[1920px]:text-lg max-w-xl min-[1920px]:max-w-2xl mx-auto">
+          <p className="text-gray-500 text-sm md:text-base min-[1920px]:text-lg max-w-xl min-[1920px]:max-w-2xl mx-auto">
             Scegli un canale educativo e chatta con i suoi contenuti via AI.
           </p>
         </div>
@@ -570,9 +570,9 @@ export default function DemoSection() {
               su schermi molto larghi. Unico mount così non ci sono due iframe
               in riproduzione contemporanea. */}
           <div className="w-full 2xl:w-[360px] min-[1920px]:w-[420px] min-[2560px]:w-[480px] shrink-0 2xl:order-2 2xl:self-start">
-            <div className="bg-white dark:bg-zinc-900 rounded-2xl 2xl:rounded-3xl border border-gray-200 dark:border-zinc-800 shadow-xl shadow-purple-500/5 overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-gray-100 dark:border-zinc-800 flex items-center justify-between">
-                <span className="text-[11px] font-black text-gray-900 dark:text-gray-100 uppercase tracking-wider">
+            <div className="bg-white rounded-2xl 2xl:rounded-3xl border border-gray-200 shadow-xl shadow-purple-500/5 overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-gray-100 flex items-center justify-between">
+                <span className="text-[11px] font-black text-gray-900 uppercase tracking-wider">
                   Video
                 </span>
               </div>
@@ -584,7 +584,7 @@ export default function DemoSection() {
                     onClose={() => { setCurrentVideo(null); setVideoStartTime(null); }}
                   />
                 ) : (
-                  <div className="aspect-video rounded-2xl bg-gray-50 dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 flex flex-col items-center justify-center text-center p-4">
+                  <div className="aspect-video rounded-2xl bg-gray-50 border border-gray-100 flex flex-col items-center justify-center text-center p-4">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" className="text-gray-300 mb-2">
                       <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/>
                     </svg>
@@ -615,7 +615,7 @@ export default function DemoSection() {
                 Prova la demo
               </div>
             </div>
-            <div className={`bg-white dark:bg-zinc-900 rounded-2xl min-[1920px]:rounded-3xl border shadow-xl overflow-hidden transition-all duration-500 ${selectedChannel ? "border-purple-200 dark:border-purple-800 shadow-purple-500/15 shadow-2xl" : "border-gray-200 dark:border-zinc-800 shadow-purple-500/5"}`}>
+            <div className={`bg-white rounded-2xl min-[1920px]:rounded-3xl border shadow-xl overflow-hidden transition-all duration-500 ${selectedChannel ? "border-purple-200 shadow-purple-500/15 shadow-2xl" : "border-gray-200 shadow-purple-500/5"}`}>
               {/* Altezze compatte su laptop (fino a 1536px): la demo deve stare
                   nello schermo senza spingere il player sotto il fold. */}
               <div className="flex h-[460px] md:h-[520px] lg:h-[560px] xl:h-[600px] min-[1920px]:h-[680px] min-[2560px]:h-[740px] max-h-[78vh] min-[1920px]:max-h-[720px] relative">
@@ -626,12 +626,12 @@ export default function DemoSection() {
                       animate={{ width: 200, opacity: 1 }}
                       exit={{ width: 0, opacity: 0 }}
                       transition={{ duration: 0.2, ease: "easeInOut" }}
-                      className="hidden md:flex flex-col shrink-0 border-r border-gray-100 dark:border-zinc-800 bg-gray-50/50 dark:bg-zinc-950/60 overflow-hidden relative md:!w-[200px] lg:!w-[220px] xl:!w-[240px] min-[1920px]:!w-[260px]"
+                      className="hidden md:flex flex-col shrink-0 border-r border-gray-100 bg-gray-50/50 overflow-hidden relative md:!w-[200px] lg:!w-[220px] xl:!w-[240px] min-[1920px]:!w-[260px]"
                     >
                       <div className="absolute right-0 top-0 bottom-0 w-px bg-gradient-to-b from-purple-400/30 via-purple-600/40 to-red-400/30 pointer-events-none" />
-                      <div className="p-2 border-b border-gray-100 dark:border-zinc-800">
+                      <div className="p-2 border-b border-gray-100">
                         <div className="flex items-center">
-                          <span className="text-[10px] font-black text-gray-900 dark:text-gray-100 uppercase tracking-wider">
+                          <span className="text-[10px] font-black text-gray-900 uppercase tracking-wider">
                             Canali
                           </span>
                         </div>
@@ -645,8 +645,8 @@ export default function DemoSection() {
                               onClick={() => handleChannelClick(ch)}
                               className={`w-full flex items-center gap-2 p-2 rounded-xl text-left transition-all duration-200 ${
                                 selectedChannel?.id === ch.id
-                                  ? "bg-white dark:bg-zinc-800 shadow-sm border border-purple-200 dark:border-purple-700"
-                                  : "hover:bg-white dark:hover:bg-zinc-800 hover:shadow-sm border border-transparent"
+                                  ? "bg-white shadow-sm border border-purple-200"
+                                  : "hover:bg-white hover:shadow-sm border border-transparent"
                               }`}
                             >
                               {cd?.channelThumbnail ? (
@@ -659,15 +659,15 @@ export default function DemoSection() {
                                   className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-white shadow-sm"
                                 />
                               ) : (
-                                <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center text-gray-500 dark:text-zinc-400 text-xs font-bold shrink-0">
+                                <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-500 text-xs font-bold shrink-0">
                                   {ch.name[0]}
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <p className="text-[12px] font-bold text-gray-900 dark:text-gray-100 truncate leading-tight">
+                                <p className="text-[12px] font-bold text-gray-900 truncate leading-tight">
                                   {ch.name}
                                 </p>
-                                <p className="text-[10px] font-semibold text-gray-600 dark:text-zinc-300 truncate leading-tight">
+                                <p className="text-[10px] font-semibold text-gray-600 truncate leading-tight">
                                   {ch.desc}
                                 </p>
                               </div>
@@ -684,8 +684,8 @@ export default function DemoSection() {
                                   onClick={() => handleChannelClick(ch)}
                                   className={`w-full flex items-center gap-2 p-2 rounded-xl text-left transition-all duration-200 ${
                                     selectedChannel?.id === ch.id
-                                      ? "bg-white dark:bg-zinc-800 shadow-sm border border-purple-200 dark:border-purple-700"
-                                      : "hover:bg-white dark:hover:bg-zinc-800 hover:shadow-sm border border-transparent"
+                                      ? "bg-white shadow-sm border border-purple-200"
+                                      : "hover:bg-white hover:shadow-sm border border-transparent"
                                   }`}
                                 >
                                   {cd?.channelThumbnail ? (
@@ -698,15 +698,15 @@ export default function DemoSection() {
                                       className="w-8 h-8 rounded-full object-cover shrink-0 ring-2 ring-white shadow-sm"
                                     />
                                   ) : (
-                                    <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center text-gray-500 dark:text-zinc-400 text-xs font-bold shrink-0">
+                                    <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-500 text-xs font-bold shrink-0">
                                       {ch.name[0]}
                                     </div>
                                   )}
                                   <div className="min-w-0">
-                                    <p className="text-[12px] font-bold text-gray-900 dark:text-gray-100 truncate leading-tight">
+                                    <p className="text-[12px] font-bold text-gray-900 truncate leading-tight">
                                       {ch.name}
                                     </p>
-                                    <p className="text-[10px] font-semibold text-gray-600 dark:text-zinc-300 truncate leading-tight">
+                                    <p className="text-[10px] font-semibold text-gray-600 truncate leading-tight">
                                       {ch.desc}
                                     </p>
                                   </div>
@@ -720,13 +720,13 @@ export default function DemoSection() {
                   )}
                 </AnimatePresence>
 
-                <div className="flex-1 flex flex-col min-w-0 bg-white dark:bg-zinc-900 w-full max-w-full">
+                <div className="flex-1 flex flex-col min-w-0 bg-white w-full max-w-full">
                   {messages.length === 0 && !selectedChannel ? (
                     <div className="flex-1" />
                   ) : (
                     <div className="flex-1 flex flex-col overflow-hidden relative">
                       {selectedChannel && channelData[selectedChannel.id]?.channelThumbnail && (
-                        <div className="px-4 py-2.5 border-b border-gray-100 dark:border-zinc-800 bg-gray-50/30 dark:bg-zinc-950/60 flex items-center gap-3 shrink-0">
+                        <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/30 flex items-center gap-3 shrink-0">
                           <Image
                             src={channelData[selectedChannel.id].channelThumbnail!}
                             alt=""
@@ -736,7 +736,7 @@ export default function DemoSection() {
                             className="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-white shadow-sm"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-gray-900 dark:text-gray-100 truncate leading-tight">
+                            <p className="text-xs font-bold text-gray-900 truncate leading-tight">
                               {channelData[selectedChannel.id]?.channelTitle || selectedChannel.name}
                             </p>
                           </div>
@@ -744,7 +744,7 @@ export default function DemoSection() {
                             href={`https://youtube.com/channel/${selectedChannel.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="shrink-0 p-1.5 rounded-lg hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"
+                            className="shrink-0 p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-gray-600 transition-all"
                           >
                             <ExternalLink size={13} />
                           </a>
@@ -780,11 +780,11 @@ export default function DemoSection() {
                                 className={`px-4 py-3 rounded-2xl text-sm md:text-[15px] leading-relaxed ${
                                   msg.sender === "user"
                                     ? msg.cancelled
-                                      ? "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 rounded-br-sm border border-red-100 dark:border-red-900"
-                                      : "bg-gray-50/50 dark:bg-zinc-950/60 text-gray-800 dark:text-gray-200 rounded-br-sm border border-gray-100 dark:border-zinc-800"
+                                      ? "bg-red-50 text-red-600 rounded-br-sm border border-red-100"
+                                      : "bg-gray-50/50 text-gray-800 rounded-br-sm border border-gray-100"
                                     : msg.cancelled
-                                      ? "bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 rounded-bl-sm border border-orange-100 dark:border-orange-900"
-                                      : "bg-gray-50/50 dark:bg-zinc-950/60 text-gray-800 dark:text-gray-200 rounded-bl-sm border border-gray-100 dark:border-zinc-800"
+                                      ? "bg-orange-50 text-orange-600 rounded-bl-sm border border-orange-100"
+                                      : "bg-gray-50/50 text-gray-800 rounded-bl-sm border border-gray-100"
                                 }`}
                               >
                                 {msg.sender === "user" ? (
@@ -810,28 +810,28 @@ export default function DemoSection() {
                                 <div className="flex items-center gap-0.5 ml-0.5">
                                   <button
                                     onClick={() => handleCopy(msg.text)}
-                                    className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-700 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"
+                                    className="p-1 rounded-md hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all"
                                     title="Copia"
                                   >
                                     <Copy size={11} />
                                   </button>
                                   <button
                                     onClick={() => handleLike(msg.id)}
-                                    className={`p-1 rounded-md transition-all ${likedMessages.has(msg.id) ? "text-blue-500 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400" : "text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-300 dark:hover:bg-zinc-700"}`}
+                                    className={`p-1 rounded-md transition-all ${likedMessages.has(msg.id) ? "text-blue-500 bg-blue-50" : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"}`}
                                     title="Mi piace"
                                   >
                                     <ThumbsUp size={11} />
                                   </button>
                                   <button
                                     onClick={() => handleDislike(msg.id)}
-                                    className={`p-1 rounded-md transition-all ${dislikedMessages.has(msg.id) ? "text-red-500 bg-red-50 dark:bg-red-950/40 dark:text-red-400" : "text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-300 dark:hover:bg-zinc-700"}`}
+                                    className={`p-1 rounded-md transition-all ${dislikedMessages.has(msg.id) ? "text-red-500 bg-red-50" : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"}`}
                                     title="Non mi piace"
                                   >
                                     <ThumbsDown size={11} />
                                   </button>
                                   <button
                                     onClick={() => handleRetry(msg)}
-                                    className="p-1 rounded-md hover:bg-gray-100 dark:hover:bg-zinc-700 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all"
+                                    className="p-1 rounded-md hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all"
                                     title="Riprova"
                                   >
                                     <RefreshCw size={11} />
@@ -852,7 +852,7 @@ export default function DemoSection() {
                               className="w-6 h-6 shrink-0 rounded-full object-cover bg-transparent"
                               style={{ background: "transparent" }}
                             />
-                            <div className="bg-gray-50/50 dark:bg-zinc-950/60 px-3.5 py-2.5 rounded-2xl rounded-bl-sm border border-gray-100 dark:border-zinc-800 flex items-center gap-1.5">
+                            <div className="bg-gray-50/50 px-3.5 py-2.5 rounded-2xl rounded-bl-sm border border-gray-100 flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
                               <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
                               <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" />
@@ -864,7 +864,7 @@ export default function DemoSection() {
                     </div>
                   )}
 
-                  <div className="p-4 border-t border-gray-100 dark:border-zinc-800">
+                  <div className="p-4 border-t border-gray-100">
                     <div className="relative group">
                       <input
                         ref={inputRef}
@@ -878,7 +878,7 @@ export default function DemoSection() {
                             : "Chiedi qualcosa o incolla un link video YouTube..."
                         }
                         disabled={userMsgCount >= DEMO_MESSAGE_LIMIT}
-                        className="w-full bg-gray-50 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 rounded-xl pl-5 pr-14 py-3.5 text-sm font-medium text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/15 focus:border-purple-300 dark:focus:border-purple-700 transition-all disabled:opacity-50"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-5 pr-14 py-3.5 text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/15 focus:border-purple-300 transition-all disabled:opacity-50"
                       />
                       <button
                         onClick={loading ? handleCancel : handleSend}
@@ -891,7 +891,7 @@ export default function DemoSection() {
                         title={loading ? "Ferma generazione" : "Invia"}
                         className={`absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
                           loading
-                            ? "bg-gray-900 dark:bg-white text-white dark:text-gray-900 shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
+                            ? "bg-gray-900 text-white shadow-lg hover:scale-105 active:scale-95 cursor-pointer"
                             : input.trim() && userMsgCount < DEMO_MESSAGE_LIMIT
                               ? "bg-gray-900 text-white hover:scale-105 active:scale-95 shadow-lg"
                               : "bg-gray-200 text-gray-400"
@@ -920,11 +920,11 @@ export default function DemoSection() {
             href="/signup"
             className="group relative px-1 py-1 rounded-4xl bg-linear-to-r from-purple-600 to-red-600 transition-all hover:scale-[1.02] shadow-lg shadow-purple-500/25 cursor-pointer"
           >
-            <span className="block px-8 py-3 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white text-sm font-bold rounded-[1.8rem] transition-colors group-hover:bg-gray-50 dark:group-hover:bg-zinc-900">
+            <span className="block px-8 py-3 bg-white text-gray-900 text-sm font-bold rounded-[1.8rem] transition-colors group-hover:bg-gray-50">
               Inizia a Usare Resumari
             </span>
           </Link>
-          <p className="mt-4 text-gray-500 dark:text-gray-400 font-medium text-sm">
+          <p className="mt-4 text-gray-500 font-medium text-sm">
             Con l&apos;account gratuito hai {PLAN_LIMITS.free} crediti: circa {FREE_VIDEOS} video riassunti.
           </p>
         </motion.div>
@@ -944,7 +944,7 @@ export default function DemoSection() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.92, opacity: 0, y: 20 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="bg-white dark:bg-zinc-900 rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center"
+              className="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center"
               onClick={(e) => e.stopPropagation()}
             >
               <Image
@@ -954,10 +954,10 @@ export default function DemoSection() {
                 height={56}
                 className="w-14 h-14 rounded-2xl object-cover mx-auto mb-5 shadow-lg shadow-purple-500/20"
               />
-              <h3 className="text-xl font-black text-gray-900 dark:text-gray-100 mb-2">
+              <h3 className="text-xl font-black text-gray-900 mb-2">
                 Limite di prova raggiunto
               </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">
+              <p className="text-sm text-gray-500 mb-6 leading-relaxed">
                 Hai utilizzato tutti i {DEMO_MESSAGE_LIMIT} messaggi della demo.
                 Registrati gratis: hai {PLAN_LIMITS.free} crediti, circa {FREE_VIDEOS} video riassunti.
               </p>
@@ -970,7 +970,7 @@ export default function DemoSection() {
                 </Link>
                 <button
                   onClick={() => setShowLimitPopup(false)}
-                  className="block w-full py-3 text-sm font-bold text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all"
+                  className="block w-full py-3 text-sm font-bold text-gray-500 hover:text-gray-700 rounded-xl hover:bg-gray-50 transition-all"
                 >
                   Più tardi
                 </button>
