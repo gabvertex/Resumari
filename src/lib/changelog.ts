@@ -37,6 +37,20 @@ export const CHANGE_KIND_ORDER: ChangeKind[] = ['nuovo', 'migliorato', 'corretto
 /** Rilasci dal più recente al più vecchio. */
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-27',
+    title: 'Resumari e AgentCloud collegati',
+    changes: [
+      {
+        kind: 'nuovo',
+        text: 'In chat, sotto ogni risposta, “Passa a un agente”: un agente di AgentCloud ne fa una newsletter, dei post o quello che gli chiedi, e la risposta arriva nella stessa conversazione',
+      },
+      {
+        kind: 'nuovo',
+        text: 'Gli agenti di AgentCloud possono trascrivere video con Resumari. I due collegamenti si attivano e si tolgono dalle Impostazioni, e ogni servizio usa i propri crediti',
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     title: 'Trascrizioni più affidabili, canali YouTube e banner cookie',
     changes: [

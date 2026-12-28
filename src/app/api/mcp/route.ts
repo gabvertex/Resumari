@@ -7,6 +7,13 @@ import { authenticateApiRequest } from '@/lib/api-auth'
 import { CREDIT_COSTS } from '@/lib/credits'
 import type { User } from '@/lib/types'
 
+/**
+ * Quanto `youtube.get_transcript_job` aspetta un job in corso prima di rispondere:
+ * gli agenti hanno pochi passaggi e chiederebbero di continuo. Resta sotto i 30
+ * secondi che AgentCloud concede a una chiamata.
+ */
+const JOB_WAIT_MS = 20_000
+
 /** Utente autenticato della richiesta MCP corrente. */
 type McpUser = User & { id: string }
 
@@ -73,7 +80,7 @@ function createServer(user: McpUser) {
    */
   server.registerTool('youtube.get_transcript_job', {
     title: 'youtube.get_transcript_job',
-    description: 'Monitora il job e ricevi la trascrizione markdown quando è pronta.',
+    description: 'Attende il job (fino a 20 secondi) e restituisce la trascrizione markdown. Se risponde ancora "processing", richiamalo con lo stesso job_id.',
     inputSchema: z.object({
       job_id: z.string().describe('L\'ID del job restituito da youtube.transcribe'),
     }),
@@ -84,7 +91,7 @@ function createServer(user: McpUser) {
         return { content: [{ type: 'text', text: 'Errore: job_id richiesto' }] }
       }
 
-      const job = await getJobAsync(jobId)
+      let job = await getJobAsync(jobId)
       if (!job) {
         return { content: [{ type: 'text', text: JSON.stringify({ error: 'Job non trovato' }) }] }
       }
@@ -93,6 +100,12 @@ function createServer(user: McpUser) {
       // di qualcun altro indovinandone l'id.
       if (job.user_id && job.user_id !== user.id) {
         return { content: [{ type: 'text', text: JSON.stringify({ error: 'Job non trovato' }) }] }
+      }
+
+      const deadline = Date.now() + JOB_WAIT_MS
+      while (job.status === 'processing' && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 1_000))
+        job = (await getJobAsync(jobId)) ?? job
       }
 
       if (job.status === 'processing') {

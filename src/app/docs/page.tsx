@@ -595,6 +595,13 @@ export default function DocsPage() {
                 dell’interfaccia (italiano o inglese), tema chiaro o scuro e formato di esportazione.
               </li>
               <li>
+                <strong className="font-medium">Collegare AgentCloud</strong>: in{" "}
+                <A href="/settings#agentcloud">Impostazioni</A>, sezione AgentCloud. Da quel momento
+                “Passa a un agente”, sotto ogni risposta della chat, invia quel testo all’agente che
+                scegli. Per far trascrivere video agli agenti, collega invece Resumari dalla pagina
+                Connessioni di AgentCloud. Ogni servizio usa i propri crediti.
+              </li>
+              <li>
                 <strong className="font-medium">Collegare YouTube</strong>: in{" "}
                 <A href="/settings#youtube">Impostazioni</A>, sezione YouTube, scegli l’account Google (o
                 l’account brand) che gestisce il tuo canale. Resumari legge una sola volta nome, handle,

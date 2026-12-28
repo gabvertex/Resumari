@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import jwt from 'jsonwebtoken'
+import { AGENTCLOUD_MCP_CALLBACK } from '@/lib/agentcloud-grants'
 
 /**
  * Utilità condivise dal flusso OAuth di Resumari (usato dal server MCP).
@@ -16,7 +17,7 @@ export const AUTH_CODE_TTL_SECONDS = 120
 export const ACCESS_TOKEN_TTL_SECONDS = 7 * 24 * 3600
 
 // https://claude.com/docs/connectors/building/authentication
-const KNOWN_CLIENT_CALLBACKS = ['https://claude.ai/api/mcp/auth_callback']
+const KNOWN_CLIENT_CALLBACKS = ['https://claude.ai/api/mcp/auth_callback', AGENTCLOUD_MCP_CALLBACK]
 
 function secret(): string {
   const value = process.env.JWT_SECRET
@@ -116,7 +117,7 @@ export function verifyPkce(codeChallenge: string, codeVerifier: string): boolean
 }
 
 /** Firma il token d'accesso usato dai client MCP per autenticare le chiamate. */
-export function signAccessToken(params: { userId: string; email?: string; clientId?: string; pv?: string }) {
+export function signAccessToken(params: { userId: string; email?: string; clientId?: string; pv?: string; gid?: string }) {
   return jwt.sign({ typ: 'mcp_access', scope: 'mcp:read', ...params }, secret(), {
     expiresIn: ACCESS_TOKEN_TTL_SECONDS,
   })
@@ -124,7 +125,34 @@ export function signAccessToken(params: { userId: string; email?: string; client
 
 /** Verifica un token d'accesso MCP e ne restituisce il payload. */
 export function verifyAccessToken(token: string) {
-  const payload = jwt.verify(token, secret()) as { typ?: string; userId?: string; pv?: string }
+  const payload = jwt.verify(token, secret()) as { typ?: string; userId?: string; pv?: string; gid?: string }
   if (payload.typ !== 'mcp_access' || !payload.userId) throw new Error('invalid_token')
   return payload
+}
+
+type RefreshPayload = { userId: string; email?: string; pv?: string; gid: string }
+
+/**
+ * Token di rinnovo per AgentCloud. Non ha scadenza propria e non ruota: vale
+ * finché esiste il consenso `gid`, che l'utente può cancellare da entrambi i siti.
+ */
+export function signRefreshToken(params: RefreshPayload): string {
+  return jwt.sign({ typ: 'mcp_refresh', ...params }, secret())
+}
+
+export function verifyRefreshToken(token: string): RefreshPayload {
+  const payload = jwt.verify(token, secret()) as Partial<RefreshPayload> & { typ?: string }
+  if (payload.typ !== 'mcp_refresh' || !payload.userId || !payload.gid) throw new Error('invalid_grant')
+  return payload as RefreshPayload
+}
+
+/** Consenso a cui appartiene un token, anche scaduto: serve solo per revocarlo. */
+export function grantOfToken(token: string): { userId: string; gid: string } | null {
+  try {
+    const payload = jwt.verify(token, secret(), { ignoreExpiration: true }) as Partial<RefreshPayload> & { typ?: string }
+    const known = payload.typ === 'mcp_access' || payload.typ === 'mcp_refresh'
+    return known && payload.userId && payload.gid ? { userId: payload.userId, gid: payload.gid } : null
+  } catch {
+    return null
+  }
 }

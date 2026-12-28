@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAuthenticatedUser } from '@/lib/auth'
 import { escapeHtml } from '@/lib/demo-html'
+import { AGENTCLOUD_MCP_CALLBACK } from '@/lib/agentcloud-grants'
 import { isAllowedRedirectUri, issuerFromRequest, signAuthCode } from '@/lib/mcp-oauth'
 import { passwordFingerprint } from '@/lib/session-token'
 
@@ -90,7 +91,9 @@ async function authorize(request: Request, approved: boolean) {
 /** Il form invia alla stessa URL, quindi conserva i parametri della richiesta. */
 function consentPage(email: string, redirect: URL) {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(redirect.hostname)
-  const destination = local ? "un'app su questo computer" : redirect.host || redirect.protocol
+  const agentcloud = redirect.href === AGENTCLOUD_MCP_CALLBACK
+  const destination = agentcloud ? 'AgentCloud' : local ? "un'app su questo computer" : redirect.host || redirect.protocol
+  const duration = agentcloud ? 'finché non lo scolleghi dalle Impostazioni di Resumari o da AgentCloud' : 'per 7 giorni'
   const html = `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autorizza l'accesso - Resumari</title>
@@ -98,7 +101,7 @@ function consentPage(email: string, redirect: URL) {
 main{max-width:420px;margin:auto;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:32px}
 h1{font-size:20px;margin:0 0 12px}button{width:100%;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font:inherit;font-weight:700;cursor:pointer}</style></head>
 <body><main><h1>Collegare Resumari a ${escapeHtml(destination)}?</h1>
-<p>Potrà trascrivere video usando i crediti dell'account <strong>${escapeHtml(email)}</strong> per 7 giorni.</p>
+<p>Potrà trascrivere video usando i crediti dell'account <strong>${escapeHtml(email)}</strong> ${duration}.</p>
 <p>Se non hai avviato tu il collegamento, chiudi questa pagina.</p>
 <form method="post"><button type="submit">Consenti</button></form></main></body></html>`
   return new NextResponse(html, {
