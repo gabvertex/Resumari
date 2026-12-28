@@ -127,7 +127,7 @@ export default function Hero() {
               className="group-hover:translate-x-1 transition-transform"
             />
           </Link>
-          <AddToChromeButton variant="hero" />
+          <AddToChromeButton />
         </motion.div>
 
         <motion.ul

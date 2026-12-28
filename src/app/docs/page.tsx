@@ -7,6 +7,7 @@ import TimestampSpecimen from "@/components/docs/TimestampSpecimen";
 import { pageMetadata } from "@/lib/seo";
 import { docsMono, MONO } from "@/components/docs/mono";
 import { ANNUAL_DISCOUNT, CREDIT_COSTS, PLAN_LIMITS, PLAN_NAMES, PLAN_PRICES } from "@/lib/plans";
+import { EXTENSION_URL } from "@/lib/extension";
 import { API_RATE_LIMIT_PER_MINUTE, KEY_PREFIX, MAX_API_KEYS_PER_USER } from "@/lib/api-keys";
 
 export const metadata = pageMetadata({
@@ -438,10 +439,16 @@ export default function DocsPage() {
               passa dal sito. Il tema può essere sempre chiaro oppure lo stesso di YouTube. A Resumari arrivano il link del video che scegli di trascrivere e le domande
               che scrivi in chat.
             </P>
-            <Note>
-              L’estensione non è ancora pubblicata sul Chrome Web Store. Quando sarà disponibile,
-              il link per installarla comparirà in questa sezione.
-            </Note>
+            {EXTENSION_URL ? (
+              <P>
+                L’estensione si installa dal <A href={EXTENSION_URL}>Chrome Web Store</A>.
+              </P>
+            ) : (
+              <Note>
+                L’estensione non è ancora pubblicata sul Chrome Web Store. Quando sarà disponibile,
+                il link per installarla comparirà in questa sezione.
+              </Note>
+            )}
           </Section>
 
           {/* ---------------------------------------------------------- */}

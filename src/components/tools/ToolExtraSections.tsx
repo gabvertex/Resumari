@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import AddToChromeButton from "@/components/AddToChromeButton";
 import JsonLd from "@/components/JsonLd";
 import { faqJsonLd } from "@/lib/seo";
 import { toolsExtra } from "@/lib/tools-extra";
-
-// NOTA: i CTA dell'estensione Chrome sono volutamente disattivati nelle
-// pagine dei tool gratuiti (l'estensione non è ancora pubblicata).
-// Quando sarà live, reintrodurre un singolo CTA finale dietro flag env.
 
 export default function ToolExtraSections({ slug }: { slug: string }) {
   const data = toolsExtra[slug];
@@ -88,13 +85,14 @@ export default function ToolExtraSections({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <div className="flex justify-center pt-2">
+      <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
         <Link
           href="/tools"
           className="px-7 py-3.5 rounded-2xl bg-linear-to-r from-purple-600 to-red-600 text-white font-bold text-sm shadow-lg shadow-purple-500/25 hover:scale-[1.02] transition-all"
         >
           Scopri gli altri strumenti gratuiti
         </Link>
+        <AddToChromeButton />
       </div>
     </div>
   );

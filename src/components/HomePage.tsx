@@ -7,6 +7,7 @@ import Hero from "./Hero";
 import DemoSection from "./DemoSection";
 import LogoStory from "./LogoStory";
 import TranscriptionSection from "./Transcription";
+import ExtensionSection from "./ExtensionSection";
 import Pricing from "./Pricing";
 import Faq from "./Faq";
 import Footer from "./Footer";
@@ -29,6 +30,7 @@ export default function HomePage() {
         <DemoSection />
         <TranscriptionSection />
         <LogoStory />
+        <ExtensionSection />
         <Pricing />
         <Faq />
       </main>

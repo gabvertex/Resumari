@@ -103,6 +103,9 @@ La cartella `extension/` è già pronta: in `chrome://extensions` attiva la moda
 Dopo una modifica a `src/extension` (o al codice condiviso che importa) esegui `npm run build:extension`,
 poi ricarica l'estensione: un test segnala se il pannello generato non è aggiornato.
 
+Sul sito l'estensione è segnata come "Prossimamente". Dopo la pubblicazione sul Chrome Web Store basta mettere
+il suo indirizzo in `EXTENSION_URL` (`src/lib/extension.ts`) per accendere tutti i bottoni.
+
 ## Deploy su Vercel
 
 La configurazione è già pronta (`vercel.json` con `buildCommand: npm run build`).
