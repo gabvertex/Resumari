@@ -27,6 +27,14 @@ describe('Come funziona e Funzionalità', () => {
     ])
     expect(links).toHaveLength(featureDetails.length)
   })
+
+  it('solo la funzionalità aperta ha la barra, ferma finché non la si guarda', () => {
+    const bars = [...html.matchAll(/animation-duration:([\d.]+)s;animation-play-state:(\w+)/g)]
+    expect(bars).toHaveLength(1)
+    // 15 parole: 3 secondi per la scena più 0,3 a parola.
+    expect(Number(bars[0][1])).toBeCloseTo(7.5)
+    expect(bars[0][2]).toBe('paused')
+  })
 })
 
 describe('pathAt: dove si trova il logo tra i testi', () => {

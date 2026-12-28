@@ -1,5 +1,7 @@
 "use client";
 
+import { useInView } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { featureDetails } from "@/lib/features-detail";
@@ -28,12 +30,18 @@ const steps: { act: Act; title: string; description: string }[] = [
 // Dove cade l'occhio: a metà schermo, o a metà dello spazio sotto la scena sul telefono.
 const readingLine = () => (window.innerWidth >= 1024 ? 0.53 : 0.72);
 
+/** Secondi per leggere un testo con calma, più quelli per guardare la scena 3D che lo racconta. */
+const readingTime = (text: string) => 3 + text.split(" ").length * 0.3;
+
 /** "Come funziona" e "Funzionalità": il logo gira tra i testi, da un lato all'altro, e ne recita la parte. */
 export default function LogoStory() {
   const textRef = useRef<HTMLDivElement>(null);
   // Indice del passo sullo schermo; oltre l'ultimo ci sono le funzionalità.
   const [scene, setScene] = useState(0);
   const [selected, setSelected] = useState(0);
+  const [stopped, setStopped] = useState(false);
+  const listRef = useRef<HTMLUListElement>(null);
+  const listInView = useInView(listRef, { amount: 0.5 });
 
   useEffect(() => {
     const parts = [...textRef.current!.querySelectorAll("[data-scene]")];
@@ -69,6 +77,8 @@ export default function LogoStory() {
   }, []);
 
   const inFeatures = scene >= steps.length;
+  // Le funzionalità si danno il cambio da sole, ma solo mentre qualcuno le guarda.
+  const running = inFeatures && listInView && !stopped;
 
   return (
     <div className="relative w-full bg-white text-gray-900">
@@ -123,14 +133,24 @@ export default function LogoStory() {
             className="flex scroll-mt-[50svh] flex-col justify-center pt-8 pb-20 motion-safe:lg:mt-[25svh] lg:ml-auto lg:min-h-svh lg:w-1/2 lg:scroll-mt-0 lg:py-24 lg:pl-12"
           >
             <div data-scene>
-              <h2 id="features-title" className="text-4xl font-black tracking-tight text-balance md:text-5xl">
-                Cosa puoi farci
-              </h2>
-              <ul className="mt-6 lg:mt-8">
+              <div className="flex items-center justify-between gap-4">
+                <h2 id="features-title" className="text-4xl font-black tracking-tight text-balance md:text-5xl">
+                  Cosa puoi farci
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setStopped(!stopped)}
+                  aria-label={stopped ? "Riprendi lo scorrimento automatico" : "Ferma lo scorrimento automatico"}
+                  className="shrink-0 cursor-pointer rounded-full p-3 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-purple-600 motion-reduce:hidden"
+                >
+                  {stopped ? <Play size={18} fill="currentColor" /> : <Pause size={18} fill="currentColor" />}
+                </button>
+              </div>
+              <ul ref={listRef} className="mt-6 lg:mt-8">
                 {featureDetails.map((feature, index) => {
                   const open = selected === index;
                   return (
-                    <li key={feature.act} className="border-t border-gray-200 last:border-b">
+                    <li key={feature.act} className="relative border-t border-gray-200 last:border-b">
                       <h3>
                         <button
                           type="button"
@@ -145,7 +165,7 @@ export default function LogoStory() {
                       <div
                         id={`feature-${feature.act}`}
                         inert={!open}
-                        className={`grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"}`}
+                        className={`peer grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"}`}
                       >
                         <div className="overflow-hidden">
                           <p className="max-w-md leading-relaxed text-gray-600">{feature.shortDesc}</p>
@@ -157,6 +177,18 @@ export default function LogoStory() {
                           </Link>
                         </div>
                       </div>
+                      {/* Quando è piena si passa al punto dopo. Aspetta chi ha il mouse o il fuoco sul testo aperto. */}
+                      {open && (
+                        <span
+                          aria-hidden
+                          onAnimationEnd={() => select((index + 1) % featureDetails.length)}
+                          style={{
+                            animationDuration: `${readingTime(feature.shortDesc)}s`,
+                            animationPlayState: running ? undefined : "paused",
+                          }}
+                          className="absolute inset-x-0 -bottom-px h-0.5 origin-left animate-[reading-bar_linear_both] bg-purple-600 peer-focus-within:[animation-play-state:paused] peer-hover:[animation-play-state:paused] motion-reduce:hidden"
+                        />
+                      )}
                     </li>
                   );
                 })}
