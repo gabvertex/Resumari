@@ -26,8 +26,8 @@ export default function HomePage() {
       <Navbar />
       <main>
         <Hero />
-        <TranscriptionSection />
         <DemoSection />
+        <TranscriptionSection />
         <LogoStory />
         <Pricing />
         <Faq />

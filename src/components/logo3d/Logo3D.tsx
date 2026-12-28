@@ -3,13 +3,22 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Act } from "./acts";
-import type { LogoScene } from "./scene";
+import type { LogoScene, Track } from "./scene";
+
+interface Logo3DProps {
+  act?: Act;
+  /** Letta a ogni fotogramma: deve restare la stessa funzione. */
+  track: Track;
+  /** Lato dell'immagine di riserva; il modello 3D si sposta da solo con `track`. */
+  side: "left" | "right";
+  className?: string;
+}
 
 /**
  * Il logo in 3D. Finché la scena non è pronta, e per sempre se manca WebGL o
- * sono attive le animazioni ridotte, resta l'immagine del logo.
+ * sono attive le animazioni ridotte, resta un'immagine dello stesso modello.
  */
-export default function Logo3D({ act, className = "" }: { act?: Act; className?: string }) {
+export default function Logo3D({ act, track, side, className = "" }: Logo3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const sceneRef = useRef<LogoScene>(undefined);
@@ -33,7 +42,7 @@ export default function Logo3D({ act, className = "" }: { act?: Act; className?:
         // Le scritte delle scene sono disegnate su canvas: serve il font già caricato.
         const [{ createLogoScene }] = await Promise.all([import("./scene"), document.fonts.load("800 40px Inter")]);
         if (cancelled) return;
-        const created = await createLogoScene(canvas);
+        const created = await createLogoScene(canvas, track);
         if (cancelled) return created.dispose();
         scene = sceneRef.current = created;
         scene.show(actRef.current);
@@ -69,18 +78,19 @@ export default function Logo3D({ act, className = "" }: { act?: Act; className?:
       scene?.dispose();
       sceneRef.current = undefined;
     };
-  }, []);
+  }, [track]);
 
   return (
     <div className={`relative ${className}`}>
-      <div aria-hidden className="logo-aura absolute inset-0 lg:inset-[-12%]" />
-      <Image
-        src="/resumari.png"
-        alt=""
-        fill
-        sizes="(min-width: 1024px) 560px, 90vw"
-        className={`object-contain p-[12%] transition-opacity duration-500 ${ready ? "opacity-0" : ""}`}
-      />
+      <div className={`absolute inset-y-0 left-0 w-full lg:w-1/2 ${side === "right" ? "lg:translate-x-full" : ""}`}>
+        <Image
+          src="/logo-plastilina.webp"
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 50vw, 90vw"
+          className={`object-contain transition-opacity duration-500 ${ready ? "opacity-0" : ""}`}
+        />
+      </div>
       <canvas
         ref={canvasRef}
         aria-hidden

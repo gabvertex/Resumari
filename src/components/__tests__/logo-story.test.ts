@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { featureDetails } from '@/lib/features-detail'
 import LogoStory from '../LogoStory'
+import { pathAt, type Span } from '../logo3d/path'
 
 // Il 3D parte solo nel browser: testi e link devono esserci già nell'HTML del server.
 describe('Come funziona e Funzionalità', () => {
   const html = renderToStaticMarkup(createElement(LogoStory))
 
   it('contiene i tre passi, le ancore del menu e l’immagine di riserva', () => {
-    for (const text of ['Incolla il link', 'Resumari trascrive', 'Hai i punti chiave', 'id="steps"', 'id="features"', 'resumari.png']) {
+    for (const text of ['Incolla il link', 'Resumari trascrive', 'Hai i punti chiave', 'id="steps"', 'id="features"', 'logo-plastilina.webp']) {
       expect(html).toContain(text)
     }
   })
@@ -25,5 +26,24 @@ describe('Come funziona e Funzionalità', () => {
       ['Esportazione', 'smart-export'],
     ])
     expect(links).toHaveLength(featureDetails.length)
+  })
+})
+
+describe('pathAt: dove si trova il logo tra i testi', () => {
+  // Tre testi alti 100, separati da 800 pixel vuoti.
+  const at = (scroll: number) => pathAt([0, 900, 1800].map((top): Span => [top - scroll, top + 100 - scroll]), 450)
+
+  it('sta fermo accanto a ogni testo e non esce dagli estremi', () => {
+    expect([-2000, -400, 500, 1400, 9000].map(at)).toEqual([0, 0, 1, 2, 2])
+  })
+
+  it('è a metà strada quando a metà schermo passa il centro del vuoto', () => {
+    expect(at(50)).toBeCloseTo(0.5)
+    expect(at(950)).toBeCloseTo(1.5)
+  })
+
+  it('scendendo non torna mai indietro', () => {
+    const path = Array.from({ length: 200 }, (_, i) => at(-500 + i * 12))
+    expect(path).toEqual([...path].sort((a, b) => a - b))
   })
 })
