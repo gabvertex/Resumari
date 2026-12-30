@@ -79,7 +79,7 @@ function List({ children, ordered = false }: { children: ReactNode; ordered?: bo
 
 function C({ children }: { children: ReactNode }) {
   return (
-    <code className={`${MONO} rounded-md bg-zinc-100 px-1.5 py-0.5 text-[0.875em] text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100`}>
+    <code className={`${MONO} rounded-md bg-zinc-100 wrap-break-word px-1.5 py-0.5 text-[0.875em] text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100`}>
       {children}
     </code>
   );
@@ -89,7 +89,7 @@ function CodeBlock({ title, children }: { title?: string; children: string }) {
   return (
     <figure className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
       {title && (
-        <figcaption className="border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+        <figcaption className="border-b border-zinc-200 bg-zinc-50 px-4 py-2 text-sm text-zinc-500 dark:text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900">
           {title}
         </figcaption>
       )}
@@ -104,7 +104,7 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
       <table className="w-full text-left text-sm">
-        <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-900">
+        <thead className="bg-zinc-50 text-zinc-500 dark:text-zinc-400 dark:bg-zinc-900">
           <tr>
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-2.5 font-medium">
@@ -207,7 +207,7 @@ export default function DocsPage() {
       <Navbar />
 
       {/* Apertura: testo a sinistra, esempio di risposta a destra */}
-      <header className="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-32 pb-16 md:px-8 md:pt-40 lg:grid-cols-[1fr_440px] lg:gap-16">
+      <header className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 pt-32 pb-16 md:px-8 md:pt-40 lg:grid-cols-[1fr_440px] lg:gap-16">
         <div className="max-w-[56ch]">
           <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Come si usa Resumari</h1>
           <p className="mt-5 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">

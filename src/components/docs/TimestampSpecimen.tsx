@@ -53,18 +53,18 @@ export default function TimestampSpecimen() {
             <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
               Come preparare un esame in 30 giorni
             </p>
-            <p className="mt-0.5 text-sm text-zinc-500">Metodo di studio</p>
+            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Metodo di studio</p>
           </div>
         </div>
 
         {/* Conversazione */}
         <div className="space-y-4 p-4 text-sm leading-relaxed">
           <div>
-            <p className="text-xs text-zinc-500">Tu</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Tu</p>
             <p className="mt-1 text-zinc-900 dark:text-zinc-100">Come consiglia di ripassare?</p>
           </div>
           <div>
-            <p className="text-xs text-zinc-500">Resumari</p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Resumari</p>
             <p className="mt-1 text-zinc-700 dark:text-zinc-300">
               In tre fasi: ripasso attivo con domande invece della rilettura{" "}
               <Timecode label={MARKS[0].label} />, sessioni distanziate da intervalli sempre più
@@ -94,7 +94,7 @@ export default function TimestampSpecimen() {
               style={{ left: pct(PLAYING.time) }}
             />
           </div>
-          <div className={`${MONO} relative mt-1 h-4 text-[11px] text-zinc-500`}>
+          <div className={`${MONO} relative mt-1 h-4 text-[11px] text-zinc-500 dark:text-zinc-400`}>
             {MARKS.map((m) => (
               <span key={m.label} className="absolute -translate-x-1/2" style={{ left: pct(m.time) }}>
                 {m.label}
@@ -103,7 +103,7 @@ export default function TimestampSpecimen() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 text-sm leading-relaxed text-zinc-500">
+      <figcaption className="mt-3 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
         Ogni timestamp porta il video a quel punto. Prima di mostrarlo, Resumari lo confronta con
         la trascrizione e lo toglie se la frase non c’è.
       </figcaption>

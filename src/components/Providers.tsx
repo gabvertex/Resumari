@@ -19,6 +19,9 @@ function SessionSync() {
   return null;
 }
 
+// La landing è solo chiara e la documentazione solo scura; altrove vale la scelta fatta in Impostazioni.
+const FORCED_THEMES: Record<string, string> = { "/": "light", "/docs": "dark" };
+
 export function Providers({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
@@ -29,8 +32,7 @@ export function Providers({ children }: { children: ReactNode }) {
         attribute="class"
         defaultTheme="light"
         enableSystem
-        // La landing è solo chiara; altrove vale la scelta fatta in Impostazioni.
-        forcedTheme={pathname === "/" ? "light" : undefined}
+        forcedTheme={FORCED_THEMES[pathname]}
         disableTransitionOnChange
       >
         <LanguageProvider>
