@@ -99,6 +99,16 @@ html .resumari-btn.resumari-thumb {
   border-radius: 50%;
   opacity: 0;
 }
+/* Pannello playlist: miniature da ~100px, bottone proporzionato e logo più piccolo. */
+html .resumari-btn.resumari-thumb.resumari-thumb-sm {
+  width: 24px;
+  height: 24px;
+  --resumari-blur: 6px;
+}
+html .resumari-btn.resumari-thumb.resumari-thumb-sm img {
+  width: 16px;
+  height: 16px;
+}
 html [data-resumari]:hover > .resumari-btn.resumari-thumb,
 html .resumari-btn.resumari-thumb:focus-visible { opacity: 1; }
 @media (hover: none) { html .resumari-btn.resumari-thumb { opacity: 1; } }

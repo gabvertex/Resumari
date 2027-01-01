@@ -32,6 +32,16 @@ describe('cartella extension/', () => {
   })
 })
 
+describe('bottoni sulle miniature', () => {
+  it('il pannello playlist usa il bottone ridotto, definito nel CSS', () => {
+    expect(read('content.js')).toContain("closest('ytd-playlist-panel-video-renderer')")
+    expect(read('content.js')).toContain("classList.add('resumari-thumb-sm')")
+    expect(read('styles.css')).toMatch(
+      /\.resumari-btn\.resumari-thumb\.resumari-thumb-sm\s*\{[^}]*width:\s*24px;[^}]*height:\s*24px;/,
+    )
+  })
+})
+
 describe('cleanTabTitle', () => {
   it('toglie il numero di notifiche e il nome del sito', () => {
     expect(cleanTabTitle('(3) Come funziona - YouTube')).toBe('Come funziona')

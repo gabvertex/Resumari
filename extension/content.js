@@ -88,10 +88,15 @@
         const card = host.closest('yt-lockup-view-model, ytm-shorts-lockup-view-model, ytd-video-renderer, ytd-playlist-video-renderer, ytd-playlist-panel-video-renderer');
         openVideo(dataset.videoId, card?.querySelector('h3, #video-title')?.textContent.trim());
       });
+      // Nel pannello playlist della pagina video le miniature sono piccole:
+      // lì il bottone va ridotto, altrimenti copre quasi tutta l'anteprima.
+      const compact = Boolean(host.closest('ytd-playlist-panel-video-renderer'));
+      const inset = compact ? 4 : 8;
+      if (compact) button.classList.add('resumari-thumb-sm');
       button.dataset.videoId = videoId;
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-      button.style.top = `${link.offsetTop + 8}px`;
-      button.style.left = `${link.offsetLeft + 8}px`;
+      button.style.top = `${link.offsetTop + inset}px`;
+      button.style.left = `${link.offsetLeft + inset}px`;
       host.dataset.resumari = '';
       host.append(button);
     }
