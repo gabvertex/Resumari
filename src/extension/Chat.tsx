@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { Copy, Loader2, Send, Square } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { linkifyTimestampsForMarkdown, markdownComponents, stripEmoji } from "@/components/chat/markdown";
+import { markdownComponents, stripEmoji } from "@/components/chat/markdown";
+import { StreamingMarkdown } from "@/components/chat/StreamingMarkdown";
 import { toChatHistory } from "@/lib/chat-history";
 import { enterKeyAction } from "@/lib/chat-input";
 import { CHAT_TOOLS } from "@/lib/chat-tools";
@@ -159,11 +160,19 @@ export default function Chat({
     if (seconds) void seekTo(video.videoId, Number(seconds));
   };
 
-  const markdown = (message: Pick<ChatMessage, "sender" | "text">) => (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={chatUrlTransform} components={markdownComponents}>
-      {message.sender === "system" ? linkifyTimestampsForMarkdown(message.text, video.transcript) : message.text}
-    </ReactMarkdown>
-  );
+  const markdown = (message: Pick<ChatMessage, "sender" | "text">, streaming = false) =>
+    message.sender === "system" ? (
+      <StreamingMarkdown
+        text={message.text}
+        transcript={video.transcript}
+        animateWords={streaming}
+        streaming={streaming}
+      />
+    ) : (
+      <ReactMarkdown remarkPlugins={[remarkGfm]} urlTransform={chatUrlTransform} components={markdownComponents}>
+        {message.text}
+      </ReactMarkdown>
+    );
 
   return (
     <section className={`min-h-0 flex-1 flex-col ${active ? "flex" : "hidden"}`}>
@@ -195,11 +204,11 @@ export default function Chat({
         )}
         {messages?.map((message, i) =>
           message.sender === "user" ? (
-            <div key={message.id ?? i} className="flex justify-end">
+            <div key={message.id ?? i} className="resumari-msg-in-right flex justify-end">
               <div className={`${bubble} max-w-[85%] rounded-br-sm`}>{markdown(message)}</div>
             </div>
           ) : (
-            <div key={message.id ?? i}>
+            <div key={message.id ?? i} className="resumari-msg-in">
               <div className={`${bubble} rounded-bl-sm`}>{markdown(message)}</div>
               <button
                 type="button"
@@ -214,9 +223,9 @@ export default function Chat({
           ),
         )}
         {busy && (
-          <div aria-live="polite" className={`${bubble} rounded-bl-sm`}>
+          <div aria-live="polite" className={`${bubble} resumari-msg-in rounded-bl-sm`}>
             {answer ? (
-              markdown({ sender: "system", text: answer })
+              markdown({ sender: "system", text: answer }, true)
             ) : (
               <span className="flex items-center gap-2 font-bold text-purple-700 dark:text-purple-300">
                 <Loader2 size={14} className="animate-spin" /> Elaborazione in corso...

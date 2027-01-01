@@ -22,7 +22,8 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import ChatSidebar from "@/components/chat/ChatSidebar";
 import MediaPanel from "@/components/chat/MediaPanel";
 import AgentHandoffDialog from "@/components/chat/AgentHandoffDialog";
-import { linkifyTimestampsForMarkdown, markdownComponents, stripEmoji } from "@/components/chat/markdown";
+import { markdownComponents, stripEmoji } from "@/components/chat/markdown";
+import { StreamingMarkdown } from "@/components/chat/StreamingMarkdown";
 import ReactMarkdown from "react-markdown";
 import { chatUrlTransform } from "@/lib/markdown-url";
 import { DOCUMENT_MAX_BYTES, DOCUMENT_TOO_LARGE_MESSAGE } from "@/lib/document-limits";
@@ -2013,6 +2014,7 @@ function ChatContent() {
                         const msgDate = getMessageDate(msg);
                         const showDateSep = msgDate !== lastDate;
                         lastDate = msgDate;
+                        const isStreamingMessage = isTyping && Boolean(currentAIMessageIndex) && msg.id === currentAIMessageIndex;
                         return (
                           <div key={msg.id || `msg-${idx}`}>
                             {showDateSep && (
@@ -2025,8 +2027,17 @@ function ChatContent() {
                               </div>
                             )}
                             <motion.div
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
+                              initial={
+                                msg.sender === "user"
+                                  ? { opacity: 0, x: 26, y: 8, scale: 0.95 }
+                                  : { opacity: 0, y: 14, scale: 0.98 }
+                              }
+                              animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                              transition={
+                                msg.sender === "user"
+                                  ? { type: "spring", stiffness: 460, damping: 32, mass: 0.7 }
+                                  : { duration: 0.3, ease: "easeOut" }
+                              }
                               className={`flex gap-4 max-w-3xl mx-auto ${msg.sender === "user" ? "flex-row-reverse" : "flex-row"}`}
                             >
                               {msg.sender === "system" && !msg.cancelled && (
@@ -2069,15 +2080,22 @@ function ChatContent() {
                                           : "bg-purple-50 dark:bg-purple-950 text-gray-800 dark:text-zinc-200 rounded-bl-sm border border-purple-100 dark:border-purple-900"
                                       }`}
                                     >
-                                      <ReactMarkdown
-                                        remarkPlugins={[remarkGfm]}
-                                        urlTransform={chatUrlTransform}
-                                        components={markdownComponents}
-                                      >
-                                        {msg.sender === "system"
-                                          ? linkifyTimestampsForMarkdown(msg.text, messageTranscripts[idx])
-                                          : msg.text}
-                                      </ReactMarkdown>
+                                      {msg.sender === "system" ? (
+                                        <StreamingMarkdown
+                                          text={msg.text}
+                                          transcript={messageTranscripts[idx]}
+                                          animateWords={isStreamingMessage}
+                                          streaming={isStreamingMessage}
+                                        />
+                                      ) : (
+                                        <ReactMarkdown
+                                          remarkPlugins={[remarkGfm]}
+                                          urlTransform={chatUrlTransform}
+                                          components={markdownComponents}
+                                        >
+                                          {msg.text}
+                                        </ReactMarkdown>
+                                      )}
                                     </div>
                                   )
                                 ) : null}
